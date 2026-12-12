@@ -1,0 +1,5308 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planet Strategy v2 — 3D Planeet, Werkers &amp; Logistiek</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230EA5E9'/></svg>" />
+  <style>
+    :root {
+      --bg: #0B1220;
+      --card: #111B2E;
+      --panel: #0E1729;
+      --border: #23324D;
+      --fg: #F1F5F9;
+      --muted: #94A3B8;
+      --primary: #0EA5E9;
+      --primary-fg: #FFFFFF;
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --shadow: rgba(0, 0, 0, 0.38);
+    }
+
+    html.light {
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --panel: #F8FAFC;
+      --border: #CBD5E1;
+      --fg: #0F172A;
+      --muted: #475569;
+      --primary: #0284C7;
+      --primary-fg: #FFFFFF;
+      --success: #16A34A;
+      --warning: #D97706;
+      --error: #DC2626;
+      --shadow: rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.38;
+    }
+
+    /* Header — tuned to fit cleanly on 1 row at 1366px */
+    .top-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      flex-shrink: 0;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .subline {
+      margin: 1px 0 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-group, .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .kpi-pill {
+      padding: 4px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .kpi-label { color: var(--muted); }
+    .kpi-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 4px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background 0.12s, color 0.12s;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover:not(:disabled):not(.active) {
+      color: var(--fg);
+      background: var(--card);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .mono-btn {
+      padding: 4px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .action-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg);
+      white-space: nowrap;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .action-btn:hover {
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 400px;
+      }
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 460px;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      position: relative;
+      flex: 1;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow: hidden;
+      min-height: 380px;
+    }
+
+    #planetCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #planetCanvas:active { cursor: grabbing; }
+
+    .canvas-top-left {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .canvas-top-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    @media (min-width: 640px) {
+      .canvas-top-right { display: flex; }
+    }
+
+    .canvas-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .float-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 2px 10px var(--shadow);
+      padding: 5px 10px;
+      color: var(--fg);
+      font-size: 12px;
+    }
+
+    .float-seg {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 2px 10px var(--shadow);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .sun-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+    }
+    .sun-lbl { font-weight: 600; color: var(--fg); white-space: nowrap; }
+    .sun-deg {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    #sunSlider {
+      width: 82px;
+      accent-color: #F59E0B;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .moon-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+    }
+    .moon-lbl { font-weight: 600; color: var(--fg); white-space: nowrap; }
+    .moon-phase {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 38px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    #moonSlider {
+      width: 82px;
+      accent-color: #93C5FD;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .sq {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .mp-pill {
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Bottom Tool Bar */
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .toolbar {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .tool-btn {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      text-align: left;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
+    }
+
+    .tool-btn:hover:not(.active) { border-color: var(--primary); }
+
+    .tool-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .tool-btn .t-title { font-weight: 700; font-size: 12px; }
+    .tool-btn .t-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .tool-btn.active .t-sub { color: rgba(255, 255, 255, 0.88); }
+
+    @media (max-width: 639px) {
+      .tool-btn.span-mobile { grid-column: span 2; }
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .side-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .mission-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mission-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+
+    .mission-score {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .goals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .goal-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .goal-item.done {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .goal-badge {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .goal-item.done .goal-badge {
+      border-color: var(--success);
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    /* Tabs Card */
+    .tabs-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 280px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: color 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover:not(.active) { color: var(--fg); }
+    .tab-btn.active {
+      color: var(--fg);
+      border-bottom-color: var(--primary);
+    }
+
+    .tabs-body {
+      padding: 10px 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .tab-pane { display: flex; flex-direction: column; gap: 8px; }
+    .hidden { display: none !important; }
+    .muted-p { margin: 0; color: var(--muted); }
+
+    .item-card {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .deal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .deal-title { font-weight: 700; color: var(--fg); }
+    .deal-desc { color: var(--muted); margin-top: 2px; }
+
+    .deal-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .deal-btn.stop {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .deal-btn.stop:hover { border-color: var(--error); color: var(--error); }
+
+    .deal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2px;
+      gap: 8px;
+    }
+
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pill.ok { color: var(--success); border-color: var(--success); }
+    .status-pill.warn { color: var(--warning); border-color: var(--warning); }
+    .status-pill.err { color: var(--error); border-color: var(--error); }
+
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .stock-cell {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: var(--warning);
+      border-radius: 999px;
+      transition: width 0.15s;
+    }
+
+    .prog-fill.building { background: var(--success); }
+
+    .insp-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 5px 12px;
+    }
+
+    .comp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Event Log */
+    .log-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .log-head h3 { margin: 0; font-size: 13px; font-weight: 700; }
+
+    .log-list {
+      max-height: 98px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-right: 4px;
+    }
+
+    .log-row { line-height: 1.35; color: var(--muted); }
+    .log-row.good { color: var(--success); }
+    .log-row.warn { color: var(--warning); }
+    .log-row.danger { color: var(--error); }
+
+    .txt-ok { color: var(--success); }
+    .txt-warn { color: var(--warning); }
+    .txt-err { color: var(--error); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Strategische HUD -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo">PS</div>
+        <div class="brand-text">
+          <div class="brand-row">
+            <h1 class="brand-title">Planet Strategy</h1>
+            <span id="modeBadge" class="mode-badge">Singleplayer</span>
+          </div>
+          <p id="serverSubline" class="subline">Tick #0 • Lokaal (1x)</p>
+        </div>
+      </div>
+
+      <div class="kpi-group">
+        <div class="kpi-pill" title="Beschikbaar geld">
+          <span class="kpi-label">Budget:</span>
+          <span id="statMoney" class="kpi-val">€760</span>
+        </div>
+        <div class="kpi-pill" title="Vrije bouwploegen / Totaal aantal bouwploegen">
+          <span class="kpi-label">Werkers:</span>
+          <span id="statCrews" class="kpi-val txt-ok">4/4 vrij</span>
+        </div>
+        <div class="kpi-pill" title="Steenvoorraad in jouw hoofdstad voor wegaanleg">
+          <span class="kpi-label">Steen:</span>
+          <span id="statStone" class="kpi-val">14</span>
+        </div>
+        <div class="kpi-pill" title="Rijdende en varende handelskonvooien">
+          <span class="kpi-label">Konvooien:</span>
+          <span id="statConvoys" class="kpi-val">0</span>
+        </div>
+        <div class="kpi-pill" title="Gemiddelde routeveiligheid">
+          <span class="kpi-label">Veilig:</span>
+          <span id="statSafety" class="kpi-val txt-ok">100%</span>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <div class="seg-group">
+          <button id="btnModeSP" onclick="setGameMode('sp')" class="seg-btn active">Singleplayer</button>
+          <button id="btnModeMP" onclick="setGameMode('mp')" class="seg-btn">MP Server</button>
+        </div>
+
+        <div class="seg-group" title="Pauze alleen in Singleplayer">
+          <button data-speed="0" onclick="setSpeed(0)" class="seg-btn mono-btn speed-btn">0x</button>
+          <button data-speed="1" onclick="setSpeed(1)" class="seg-btn mono-btn speed-btn active">1x</button>
+          <button data-speed="2" onclick="setSpeed(2)" class="seg-btn mono-btn speed-btn">2x</button>
+          <button data-speed="4" onclick="setSpeed(4)" class="seg-btn mono-btn speed-btn">4x</button>
+        </div>
+
+        <button id="btnTheme" onclick="toggleTheme()" class="action-btn" title="Wissel tussen donker en licht thema">
+          Licht
+        </button>
+
+        <button onclick="newRandomPlanet()" class="action-btn">
+          Nieuwe Planeet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hoofdwerkruimte -->
+  <main class="workspace">
+    <!-- Linker 3D Planeet Canvas + Werkbalk -->
+    <section class="left-col">
+      <div class="canvas-card">
+        <canvas id="planetCanvas"></canvas>
+
+        <!-- Boven-links Overlay Lagen & Zoom -->
+        <div class="canvas-top-left">
+          <div class="float-seg">
+            <button data-overlay="standard" onclick="setOverlay('standard')" class="seg-btn overlay-btn active">Standaard</button>
+            <button data-overlay="relief" onclick="setOverlay('relief')" class="seg-btn overlay-btn">Reliëf</button>
+            <button data-overlay="resources" onclick="setOverlay('resources')" class="seg-btn overlay-btn">Grondstoffen</button>
+            <button data-overlay="safety" onclick="setOverlay('safety')" class="seg-btn overlay-btn">Veiligheid</button>
+          </div>
+          <div class="float-seg">
+            <button onclick="adjustZoom(0.25)" class="seg-btn mono-btn" title="Inzoomen">+</button>
+            <button onclick="adjustZoom(-0.25)" class="seg-btn mono-btn" title="Uitzoomen">−</button>
+            <button onclick="focusPlayerCapital()" class="seg-btn" title="Centreer op jouw hoofdstad">Centrum</button>
+          </div>
+        </div>
+
+        <!-- Boven-rechts Hint / Server Indicator -->
+        <div class="canvas-top-right">
+          <div id="mpServerPill" class="float-pill mp-pill hidden">
+            Online Server Simuleert (Pauze geblokkeerd)
+          </div>
+          <div id="hoverHint" class="float-pill" style="color: var(--muted);">
+            2.562 tegels • Sleep om te draaien • Scroll om te zoomen
+          </div>
+          <div class="float-pill sun-pill" title="Stel de stand van de zon in om schaduwen en dag/nacht te verplaatsen">
+            <span class="sun-lbl">☀ Zon</span>
+            <input id="sunSlider" type="range" min="0" max="360" step="1" value="35" oninput="setSunAngleDeg(this.value)" />
+            <span id="sunTimeLbl" class="sun-deg">14:20</span>
+            <button id="btnSunAuto" onclick="toggleSunAuto()" class="seg-btn active" title="Laat de zon langzaam ronddraaien (dag/nacht-cyclus)">Auto</button>
+          </div>
+          <div id="moonPill" class="float-pill moon-pill" title="Stel de stand van de maan in voor maanlicht, schijngestalte en getijden (eb & vloed)">
+            <span class="moon-lbl">☽ Maan</span>
+            <input id="moonSlider" type="range" min="0" max="360" step="1" value="180" oninput="setMoonAngleDeg(this.value)" />
+            <span id="moonPhaseLbl" class="moon-phase">72%</span>
+            <button id="btnMoonAuto" onclick="toggleMoonAuto()" class="seg-btn active" title="Laat de maan rond de planeet draaien">Auto</button>
+          </div>
+        </div>
+
+        <!-- Onderste Legenda Strip in Canvas -->
+        <div class="canvas-bottom">
+          <div class="float-pill legend-pill">
+            <span class="legend-item"><span class="dot" style="background:#F59E0B"></span>Olie</span>
+            <span class="legend-item"><span class="dot" style="background:#64748B"></span>IJzer</span>
+            <span class="legend-item"><span class="dot" style="background:#06B6D4"></span>Koper</span>
+            <span class="legend-item"><span class="dot" style="background:#475569"></span>Kool</span>
+            <span class="legend-item"><span class="dot" style="background:#22C55E"></span>Voedsel</span>
+            <span class="legend-item"><span class="dot" style="background:#84CC16"></span>Hout</span>
+            <span class="legend-item"><span class="dot" style="background:#EAB308"></span>Steen</span>
+            <span class="legend-item"><span class="dot" style="background:#D946EF"></span>Zeldzaam</span>
+            <span class="legend-item"><span class="sq" style="background:#38BDF8;height:4px;"></span>Rivier</span>
+            <span class="legend-item"><span class="sq" style="background:#FACC15"></span>Bouwers</span>
+            <span class="legend-item"><span class="sq" style="background:#EF4444"></span>Rovers</span>
+          </div>
+          <div id="toolHintPill" class="float-pill" style="font-weight:600;">
+            Actief gereedschap: Inspecteer
+          </div>
+        </div>
+      </div>
+
+      <!-- Bouw- & Bewakingswerkbalk -->
+      <div class="toolbar">
+        <button data-tool="select" onclick="setTool('select')" class="tool-btn active">
+          <div class="t-title">Inspecteer</div>
+          <div class="t-sub">Bekijk tegel &amp; voorraad</div>
+        </button>
+        <button data-tool="road" onclick="setTool('road')" class="tool-btn">
+          <div class="t-title">Plan Weg (€35–65 + S)</div>
+          <div class="t-sub">Brug (+Hout) / Bergpas</div>
+        </button>
+        <button data-tool="port" onclick="setTool('port')" class="tool-btn">
+          <div class="t-title">Plan Haven (€120 + 3S/2H)</div>
+          <div class="t-sub">Kusttegel + schip</div>
+        </button>
+        <button data-tool="outpost" onclick="setTool('outpost')" class="tool-btn">
+          <div class="t-title">Wachtpost (€90 + 2S/1IJ)</div>
+          <div class="t-sub">Bunker + radarzone</div>
+        </button>
+        <button data-tool="patrol" onclick="setTool('patrol')" class="tool-btn span-mobile">
+          <div class="t-title">Patrouille (€140)</div>
+          <div class="t-sub">Escorte langs route</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Rechter Zijpaneel -->
+    <aside class="sidebar">
+      <div class="side-card">
+        <div class="mission-head">
+          <h2>Strategische Missie</h2>
+          <span id="missionScore" class="mission-score">0/3 voltooid</span>
+        </div>
+        <div class="goals-list">
+          <div id="goal1" class="goal-item">
+            <span class="goal-badge">1</span>
+            <span>Plan een Weg naar een grondstof &amp; laat je bouwploeg hem afbouwen</span>
+          </div>
+          <div id="goal2" class="goal-item">
+            <span class="goal-badge">2</span>
+            <span>Activeer een handelsdeal bij ‘Handel &amp; Deals’</span>
+          </div>
+          <div id="goal3" class="goal-item">
+            <span class="goal-badge">3</span>
+            <span>Bouw een Wachtpost of zet een Patrouille in langs je route</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs-card">
+        <div class="tabs-nav">
+          <button data-tab="deals" onclick="setTab('deals')" class="tab-btn active">Handel</button>
+          <button data-tab="build" onclick="setTab('build')" class="tab-btn">Bouw &amp; Opslag</button>
+          <button data-tab="tile" onclick="setTab('tile')" class="tab-btn">Tegel</button>
+          <button data-tab="companies" onclick="setTab('companies')" class="tab-btn">Bedrijven</button>
+        </div>
+
+        <div class="tabs-body">
+          <div id="tab-deals" class="tab-pane">
+            <p class="muted-p">
+              Sluit verdragen met 5 buurlanden. Vrachtwagens en containerschepen rijden pas zodra wegen of havens afgebouwd én veilig zijn.
+            </p>
+            <div id="dealsList" class="tab-pane"></div>
+          </div>
+
+          <div id="tab-build" class="tab-pane hidden">
+            <div id="buildTabContent" class="tab-pane"></div>
+          </div>
+
+          <div id="tab-tile" class="tab-pane hidden">
+            <div id="tileInspectorContent" class="muted-p">
+              Klik een tegel op de 3D-planeet om terrein, grondstof, mijnoogst, bouwstatus en veiligheid te bekijken.
+            </div>
+          </div>
+
+          <div id="tab-companies" class="tab-pane hidden">
+            <p class="muted-p">
+              Zelfstandige bedrijven bouwen mijnen langs voltooide wegen, slaan grondstoffen fysiek op en halen vracht op met vrachtwagens.
+            </p>
+            <div id="companiesList" class="tab-pane"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-card">
+        <div class="log-head">
+          <h3>Planeet-Log</h3>
+          <span class="muted-p">Werkers, Vracht &amp; Bewaking</span>
+        </div>
+        <div id="eventLog" class="log-list"></div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+// ============================================================================
+// 1. PURE SIMULATION CORE (Mirrors PlanetStrategy.Core in C#)
+// ============================================================================
+
+const RESOURCES = {
+  oil:    { id: 'oil',    name: 'Olie',      color: '#F59E0B', value: 46 },
+  iron:   { id: 'iron',   name: 'IJzer',     color: '#64748B', value: 38 },
+  copper: { id: 'copper', name: 'Koper',     color: '#06B6D4', value: 48 },
+  coal:   { id: 'coal',   name: 'Steenkool', color: '#475569', value: 30 },
+  food:   { id: 'food',   name: 'Voedsel',   color: '#22C55E', value: 28 },
+  wood:   { id: 'wood',   name: 'Hout',      color: '#84CC16', value: 30 },
+  stone:  { id: 'stone',  name: 'Steen',     color: '#EAB308', value: 32 },
+  rare:   { id: 'rare',   name: 'Zeldzaam',  color: '#D946EF', value: 68 }
+};
+
+const COUNTRIES = [
+  { id: 0, name: 'Republiek Nova (Jij)', short: 'Nova',     color: '#0EA5E9', tint: '#38BDF8', isPlayer: true },
+  { id: 1, name: 'Federatie Solis',      short: 'Solis',    color: '#10B981', tint: '#34D399', isPlayer: false },
+  { id: 2, name: 'Unie Valdoria',        short: 'Valdoria', color: '#F59E0B', tint: '#FBBF24', isPlayer: false },
+  { id: 3, name: 'Kuststaat Kestrel',    short: 'Kestrel',  color: '#8B5CF6', tint: '#A78BFA', isPlayer: false },
+  { id: 4, name: 'Noordmark',            short: 'Noordmark',color: '#EC4899', tint: '#F472B6', isPlayer: false },
+  { id: 5, name: 'Handelsbond Orbis',    short: 'Orbis',    color: '#14B8A6', tint: '#2DD4BF', isPlayer: false }
+];
+
+const COMPANIES = [
+  { id: 'terrabuild', name: 'TerraBuild Materials', color: '#EAB308', specialty: ['stone', 'wood'], desc: 'Delft steen en hout voor wegaanleg en bouwwerken.' },
+  { id: 'meridian',   name: 'Meridian Energy',      color: '#F59E0B', specialty: ['oil', 'coal'],   desc: 'Bouwt boortorens & kolenmijnen en rijdt tankwagens.' },
+  { id: 'nordic',     name: 'Nordic Ore Corp',      color: '#94A3B8', specialty: ['iron', 'copper', 'rare'], desc: 'Ontgint metalen langs bewaakte corridors.' },
+  { id: 'veloce',     name: 'Veloce Logistics',     color: '#22C55E', specialty: ['food'],          desc: 'Vervoert voedsel en beheert interlandelijke konvooien.' }
+];
+
+const SITE_COSTS = {
+  road:    { money: 40,  mats: { stone: 1 },          label: 'Weg',       buildSpeed: 10 },
+  port:    { money: 120, mats: { stone: 3, wood: 2 }, label: 'Haven',     buildSpeed: 6 },
+  outpost: { money: 90,  mats: { stone: 2, iron: 1 }, label: 'Wachtpost', buildSpeed: 7 }
+};
+const PATROL_COST = 140;
+
+function createRng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const vDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const vCross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+const vNorm = (a) => { const l = vLen(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+const vLerp = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+
+// Build Geodesic Dual Sphere (subdivided icosahedron, default freq=16 -> 2,562 tiles)
+function buildGeodesicSphere(freq = 16) {
+  const t = (1 + Math.sqrt(5)) / 2;
+  const rawVerts = [
+    [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+    [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+    [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]
+  ].map(vNorm);
+
+  const rawFaces = [
+    [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+    [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+    [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+    [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+  ];
+
+  const verts = [];
+  const vertMap = new Map();
+  function addVert(v) {
+    const n = vNorm(v);
+    const key = `${Math.round(n[0]*10000)},${Math.round(n[1]*10000)},${Math.round(n[2]*10000)}`;
+    if (vertMap.has(key)) return vertMap.get(key);
+    const idx = verts.length;
+    verts.push(n);
+    vertMap.set(key, idx);
+    return idx;
+  }
+
+  const tris = [];
+  function pushTri(ia, ib, ic) {
+    const a = verts[ia], b = verts[ib], c = verts[ic];
+    const center = vAdd(vAdd(a, b), c);
+    const cross = vCross(vSub(b, a), vSub(c, a));
+    if (vDot(cross, center) < 0) tris.push([ia, ic, ib]);
+    else tris.push([ia, ib, ic]);
+  }
+
+  for (const [f0, f1, f2] of rawFaces) {
+    const A = rawVerts[f0], B = rawVerts[f1], C = rawVerts[f2];
+    const grid = [];
+    for (let i = 0; i <= freq; i++) {
+      grid[i] = [];
+      for (let j = 0; j <= freq - i; j++) {
+        const wA = (freq - i - j) / freq;
+        const wB = i / freq;
+        const wC = j / freq;
+        grid[i][j] = addVert([
+          A[0]*wA + B[0]*wB + C[0]*wC,
+          A[1]*wA + B[1]*wB + C[1]*wC,
+          A[2]*wA + B[2]*wB + C[2]*wC
+        ]);
+      }
+    }
+    for (let i = 0; i < freq; i++) {
+      for (let j = 0; j < freq - i; j++) {
+        pushTri(grid[i][j], grid[i+1][j], grid[i][j+1]);
+        if (i + j + 1 < freq) {
+          pushTri(grid[i+1][j], grid[i+1][j+1], grid[i][j+1]);
+        }
+      }
+    }
+  }
+
+  const incidentTris = Array.from({ length: verts.length }, () => []);
+  const neighborSets = Array.from({ length: verts.length }, () => new Set());
+  const triCenters = tris.map(([ia, ib, ic]) => vNorm(vAdd(vAdd(verts[ia], verts[ib]), verts[ic])));
+
+  tris.forEach((tri, tIdx) => {
+    const [ia, ib, ic] = tri;
+    incidentTris[ia].push(tIdx);
+    incidentTris[ib].push(tIdx);
+    incidentTris[ic].push(tIdx);
+    neighborSets[ia].add(ib); neighborSets[ia].add(ic);
+    neighborSets[ib].add(ia); neighborSets[ib].add(ic);
+    neighborSets[ic].add(ia); neighborSets[ic].add(ib);
+  });
+
+  const tiles = verts.map((center, id) => {
+    const ref = Math.abs(center[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const u = vNorm(vCross(ref, center));
+    const w = vCross(center, u);
+    const poly = incidentTris[id].map(tIdx => {
+      const c = triCenters[tIdx];
+      const d = vSub(c, center);
+      return { pt: c, tIdx, ang: Math.atan2(vDot(d, w), vDot(d, u)) };
+    }).sort((a, b) => a.ang - b.ang);
+
+    return {
+      id,
+      center,
+      corners: poly.map(p => p.pt),
+      triSet: poly.map(p => p.tIdx),
+      neighbors: Array.from(neighborSets[id])
+    };
+  });
+
+  tiles.forEach(tile => {
+    tile.sharedEdges = {};
+    tile.neighbors.forEach(nId => {
+      const other = tiles[nId];
+      const shared = [];
+      for (let i = 0; i < tile.triSet.length; i++) {
+        if (other.triSet.includes(tile.triSet[i])) {
+          shared.push(tile.corners[i]);
+        }
+      }
+      if (shared.length === 2) tile.sharedEdges[nId] = shared;
+    });
+  });
+
+  return tiles;
+}
+
+const DEFAULT_SPHERE_FREQ = 16;
+const GEOMETRY_TILES = buildGeodesicSphere(DEFAULT_SPHERE_FREQ);
+
+function sampleWaveSum(p, waves) {
+  let val = 0;
+  for (const w of waves) {
+    val += Math.sin(p[0]*w.fx + p[1]*w.fy + p[2]*w.fz + w.ph) * w.amp;
+  }
+  return val;
+}
+
+function classifyTerrain(elev, moist) {
+  if (elev < -0.02) return 'ocean';
+  if (elev < 0.09) return 'valley';
+  if (elev < 0.24) return moist > 0.06 ? 'forest' : 'land';
+  if (elev < 0.39) return 'hills';
+  return 'mountain';
+}
+
+function clampVal(v, min, max) {
+  return v < min ? min : (v > max ? max : v);
+}
+
+function getRoadSpecs(tile) {
+  let money = 40;
+  let buildSpeed = 10;
+  const mats = { stone: 1 };
+  let label = 'Weg';
+
+  if (tile.terrain === 'valley') {
+    money = 35;
+    buildSpeed = 12;
+    label = 'Dalweg';
+  } else if (tile.terrain === 'hills') {
+    money = 50;
+    buildSpeed = 8;
+    label = 'Heuvelweg';
+  } else if (tile.terrain === 'mountain') {
+    money = 65;
+    buildSpeed = 6;
+    mats.stone = 2;
+    label = 'Bergpas';
+  }
+
+  if (tile.hasRiver) {
+    money += 15;
+    mats.wood = 1;
+    buildSpeed = Math.min(buildSpeed, 7);
+    label = tile.terrain === 'mountain' ? 'Bergbrug' : 'Brug';
+  }
+
+  return { money, mats, buildSpeed, label };
+}
+
+function computeContinuousHeights(tiles, rivers) {
+  const n = tiles.length;
+  const h0 = new Float64Array(n);
+
+  for (let i = 0; i < n; i++) {
+    const t = tiles[i];
+    if (t.terrain === 'ocean') {
+      h0[i] = 0;
+    } else {
+      const e = t.elevation;
+      if (e <= 0.09) h0[i] = 0.004 + clampVal((e + 0.02) / 0.11, 0, 1) * 0.016;
+      else if (e <= 0.24) h0[i] = 0.020 + ((e - 0.09) / 0.15) * 0.026;
+      else if (e <= 0.39) h0[i] = 0.046 + ((e - 0.24) / 0.15) * 0.044;
+      else h0[i] = 0.090 + (e - 0.39) * 0.28;
+    }
+  }
+
+  // Smooth downhill profile along rivers so valleys taper monotonically toward ocean
+  const minStep = n >= 1000 ? 0.0012 : 0.002;
+  for (const chain of rivers) {
+    const landLen = chain.filter(id => tiles[id].terrain !== 'ocean').length;
+    if (landLen < 2) continue;
+    const startH = Math.min(h0[chain[0]], 0.088);
+    const endH = 0.008;
+    for (let idx = 0; idx < landLen; idx++) {
+      const tid = chain[idx];
+      const frac = idx / Math.max(1, landLen - 1);
+      const target = startH + (endH - startH) * Math.pow(frac, 0.72);
+      h0[tid] = Math.min(h0[tid], target);
+      if (idx > 0 && h0[tid] > h0[chain[idx - 1]] - minStep) {
+        h0[tid] = Math.max(endH, h0[chain[idx - 1]] - minStep);
+      }
+    }
+  }
+
+  // Multi-pass gentle neighbor smoothing (2 passes at high resolution)
+  const smoothPasses = n >= 1000 ? 2 : 1;
+  let curH = new Float64Array(h0);
+  let nextH = new Float64Array(n);
+  for (let pass = 0; pass < smoothPasses; pass++) {
+    for (let i = 0; i < n; i++) {
+      const t = tiles[i];
+      if (t.terrain === 'ocean') {
+        nextH[i] = 0;
+        continue;
+      }
+      let sumNb = 0, landNb = 0;
+      for (const nId of t.neighbors) {
+        if (tiles[nId].terrain !== 'ocean') {
+          sumNb += curH[nId];
+          landNb++;
+        }
+      }
+      const avgLandNb = landNb > 0 ? sumNb / landNb : curH[i];
+      if (t.hasRiver && t.terrain === 'valley') {
+        nextH[i] = 0.78 * curH[i] + 0.22 * Math.min(curH[i], avgLandNb);
+      } else {
+        nextH[i] = 0.65 * curH[i] + 0.35 * avgLandNb;
+      }
+    }
+    const tmp = curH; curH = nextH; nextH = tmp;
+  }
+  const h1 = curH;
+
+  // Group exact shared dual corners using triSet integer vertex IDs (3 tiles share each corner)
+  const triIncident = new Map();
+  for (let i = 0; i < n; i++) {
+    for (const triIdx of tiles[i].triSet) {
+      if (!triIncident.has(triIdx)) triIncident.set(triIdx, []);
+      triIncident.get(triIdx).push(i);
+    }
+  }
+
+  function computeCornerMap(tileHeights) {
+    const map = new Map();
+    for (const [triIdx, tIds] of triIncident.entries()) {
+      let touchesOcean = false;
+      let sum = 0;
+      let minH = 99;
+      let riverCnt = 0;
+      for (const tid of tIds) {
+        const tt = tiles[tid];
+        if (tt.terrain === 'ocean') {
+          touchesOcean = true;
+          break;
+        }
+        const val = tileHeights[tid];
+        sum += val;
+        if (val < minH) minH = val;
+        if (tt.hasRiver) riverCnt++;
+      }
+      if (touchesOcean) {
+        map.set(triIdx, 0);
+      } else {
+        const avg = sum / tIds.length;
+        map.set(triIdx, riverCnt >= 2 ? (0.65 * avg + 0.35 * minH) : avg);
+      }
+    }
+    return map;
+  }
+
+  const cornersPass1 = computeCornerMap(h1);
+
+  // Anti-spike center relaxation so every tile blends smoothly into its corners
+  const finalH = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = tiles[i];
+    if (t.terrain === 'ocean') {
+      finalH[i] = 0;
+      continue;
+    }
+    let cSum = 0;
+    for (const triIdx of t.triSet) cSum += cornersPass1.get(triIdx);
+    const avgCorner = t.triSet.length > 0 ? cSum / t.triSet.length : h1[i];
+
+    if (t.terrain === 'mountain') {
+      let maxNbH1 = h1[i];
+      for (const nId of t.neighbors) {
+        if (h1[nId] > maxNbH1) maxNbH1 = h1[nId];
+      }
+      const crest = h1[i] >= maxNbH1 - 0.008 ? 0.012 : 0;
+      finalH[i] = 0.35 * avgCorner + 0.65 * h1[i] + crest;
+    } else if (t.terrain === 'hills') {
+      finalH[i] = 0.45 * avgCorner + 0.55 * h1[i];
+    } else {
+      finalH[i] = 0.55 * avgCorner + 0.45 * h1[i];
+    }
+  }
+
+  const cornersFinal = computeCornerMap(finalH);
+
+  for (let i = 0; i < n; i++) {
+    const t = tiles[i];
+    t.surfaceHeight = finalH[i];
+    t.renderRadius = 1.0 + t.surfaceHeight;
+    t.cornerHeights = t.triSet.map(ti => t.terrain === 'ocean' ? 0 : cornersFinal.get(ti));
+    t.cornerRadii = t.cornerHeights.map(ch => 1.0 + ch);
+    t.oceanDepth = t.terrain === 'ocean' ? clampVal((-t.elevation) / 0.52, 0, 1) : 0;
+    t.heightMeters = t.terrain === 'ocean'
+      ? Math.round(clampVal(-3200 + (t.elevation + 0.55) * 5600, -3200, -50))
+      : Math.round(Math.max(30, t.surfaceHeight * 22500));
+
+    // Precompute deterministic forest pines draped inside interior
+    if (t.terrain === 'forest') {
+      const treeCount = n >= 1000 ? (t.id % 3 === 0 ? 2 : 1) : (t.id % 2 === 0 ? 3 : 2);
+      t.pines = [];
+      for (let k = 0; k < treeCount; k++) {
+        const cIdx = (t.id * 3 + k * 2) % t.corners.length;
+        const frac = 0.42 + ((t.id + k * 7) % 3) * 0.10;
+        const rPt = t.renderRadius * (1 - frac) + t.cornerRadii[cIdx] * frac;
+        t.pines.push({
+          dir: vNorm(vLerp(t.center, t.corners[cIdx], frac)),
+          radius: rPt,
+          size: 0.85 + ((t.id + k * 5) % 4) * 0.12
+        });
+      }
+    } else {
+      t.pines = null;
+    }
+
+    t.riverInflows = [];
+    t.edgeMidRadii = {};
+    t.edgeNeighbors = t.corners.map((c0, ci) => {
+      const cNextIdx = (ci + 1) % t.corners.length;
+      const c1 = t.corners[cNextIdx];
+      for (const nId of t.neighbors) {
+        const se = t.sharedEdges[nId];
+        if (se && se.length === 2 &&
+          ((se[0] === c0 && se[1] === c1) || (se[0] === c1 && se[1] === c0))) {
+          t.edgeMidRadii[nId] = (t.cornerRadii[ci] + t.cornerRadii[cNextIdx]) * 0.5;
+          return nId;
+        }
+      }
+      return null;
+    });
+  }
+
+  for (const t of tiles) {
+    if (t.hasRiver && t.riverNext !== null && tiles[t.riverNext]) {
+      tiles[t.riverNext].riverInflows.push(t.id);
+    }
+  }
+}
+
+function generateRivers(tiles) {
+  const rivers = [];
+  const linearScale = Math.max(1, Math.sqrt(tiles.length / 492));
+  const maxSteps = Math.max(24, Math.round(24 * linearScale));
+  const minStepsBeforeOcean = tiles.length >= 1000 ? 3 : 2;
+  const minLandLen = tiles.length >= 1000 ? 5 : 3;
+
+  const candidates = tiles
+    .filter(t => (t.terrain === 'mountain' || (t.terrain === 'hills' && t.elevation > 0.29)) &&
+      t.neighbors.every(n => tiles[n].terrain !== 'ocean'))
+    .sort((a, b) => b.elevation - a.elevation);
+
+  const chosenSources = [];
+
+  function trySpawn(minSourceDist, maxRivers) {
+    for (const src of candidates) {
+      if (rivers.length >= maxRivers) break;
+      if (src.hasRiver) continue;
+      if (chosenSources.some(s => vLen(vSub(s.center, src.center)) < minSourceDist)) continue;
+
+      const chain = [src.id];
+      const visited = new Set([src.id]);
+      let curId = src.id;
+      let reachedOutlet = false;
+
+      for (let step = 0; step < maxSteps; step++) {
+        const cur = tiles[curId];
+        if (cur.terrain === 'ocean') {
+          reachedOutlet = true;
+          break;
+        }
+
+        if (step > 0 && cur.hasRiver && cur.riverNext !== null) {
+          let nextDown = cur.riverNext;
+          let guard = 0;
+          while (nextDown !== null && !visited.has(nextDown) && guard < maxSteps) {
+            guard++;
+            visited.add(nextDown);
+            chain.push(nextDown);
+            const dt = tiles[nextDown];
+            if (dt.terrain === 'ocean') {
+              reachedOutlet = true;
+              break;
+            }
+            nextDown = dt.riverNext;
+          }
+          break;
+        }
+
+        if (step >= minStepsBeforeOcean) {
+          const oceanNbs = cur.neighbors
+            .map(n => tiles[n])
+            .filter(n => n.terrain === 'ocean')
+            .sort((a, b) => a.elevation - b.elevation);
+          if (oceanNbs.length > 0) {
+            chain.push(oceanNbs[0].id);
+            reachedOutlet = true;
+            break;
+          }
+        }
+
+        const unvisited = cur.neighbors
+          .filter(n => !visited.has(n))
+          .map(n => tiles[n])
+          .sort((a, b) => {
+            const sa = a.terrain === 'ocean' ? -99 : (a.hasRiver ? a.elevation - 0.25 : a.elevation);
+            const sb = b.terrain === 'ocean' ? -99 : (b.hasRiver ? b.elevation - 0.25 : b.elevation);
+            return sa - sb;
+          });
+
+        if (unvisited.length === 0) break;
+        const next = unvisited[0];
+        if (next.terrain !== 'ocean' && !next.hasRiver && next.elevation > cur.elevation + 0.05) {
+          break;
+        }
+
+        visited.add(next.id);
+        chain.push(next.id);
+        curId = next.id;
+      }
+
+      const landLen = chain.filter(id => tiles[id].terrain !== 'ocean').length;
+      if (!reachedOutlet || landLen < minLandLen || tiles[chain[chain.length - 1]].terrain !== 'ocean') continue;
+
+      chosenSources.push(src);
+      rivers.push(chain);
+
+      for (let idx = 0; idx < chain.length - 1; idx++) {
+        const rt = tiles[chain[idx]];
+        if (rt.terrain === 'ocean') break;
+        const wasNew = !rt.hasRiver;
+        rt.hasRiver = true;
+        rt.riverFlow = Math.min(4, (rt.riverFlow || 0) + 1);
+        if (rt.riverNext === null && wasNew) {
+          rt.riverNext = chain[idx + 1];
+        }
+        if (idx > 0 && (rt.terrain === 'land' || rt.terrain === 'forest')) {
+          rt.terrain = 'valley';
+          rt.elevation = Math.min(rt.elevation, 0.07);
+        }
+        if (tiles.length >= 1000 && idx > 0) {
+          for (const nId of rt.neighbors) {
+            const nb = tiles[nId];
+            if (nb.elevation < 0.14 && !nb.hasRiver && (nb.terrain === 'land' || nb.terrain === 'forest')) {
+              nb.terrain = 'valley';
+              nb.elevation = Math.min(nb.elevation, 0.07);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (tiles.length >= 1000) {
+    trySpawn(0.28, 14);
+    if (rivers.length < 6) trySpawn(0.18, 10);
+  } else {
+    trySpawn(0.38, 9);
+    if (rivers.length < 4) trySpawn(0.22, 6);
+  }
+  return rivers;
+}
+
+let sim = null;
+let lastGoalsSig = '';
+let lastDealsSig = '';
+let lastInspectorSig = '';
+let lastCompaniesSig = '';
+let lastBuildTabSig = '';
+
+function createWorld(seed = Math.floor(Math.random() * 999999) + 1) {
+  const rng = createRng(seed);
+  const contWaves = [
+    { fx: 1.9, fy: 1.5, fz: -1.7, ph: rng()*6.28, amp: 0.34 },
+    { fx: -2.8, fy: 2.3, fz: 2.1, ph: rng()*6.28, amp: 0.24 },
+    { fx: 4.1, fy: -3.5, fz: 2.9, ph: rng()*6.28, amp: 0.14 },
+    { fx: -5.6, fy: 4.4, fz: -4.1, ph: rng()*6.28, amp: 0.08 },
+    { fx: 8.3, fy: -6.9, fz: 5.7, ph: rng()*6.28, amp: 0.045 }
+  ];
+  const ridgeWaves = [
+    { fx: 2.7, fy: -1.8, fz: 2.4, ph: rng()*6.28, amp: 0.24 },
+    { fx: -3.3, fy: 2.9, fz: -1.6, ph: rng()*6.28, amp: 0.17 },
+    { fx: 5.7, fy: -4.6, fz: -3.9, ph: rng()*6.28, amp: 0.09 }
+  ];
+  const moistWaves = [
+    { fx: 2.4, fy: 3.1, fz: -1.9, ph: rng()*6.28, amp: 0.55 },
+    { fx: -4.2, fy: 1.7, fz: 3.6, ph: rng()*6.28, amp: 0.35 }
+  ];
+
+  const tiles = GEOMETRY_TILES.map(g => {
+    const h = sampleWaveSum(g.center, contWaves);
+    let ridgeSum = 0;
+    for (const rw of ridgeWaves) {
+      const s = Math.sin(g.center[0]*rw.fx + g.center[1]*rw.fy + g.center[2]*rw.fz + rw.ph);
+      ridgeSum += Math.pow(1 - Math.abs(s), 1.9) * rw.amp;
+    }
+    const landWeight = clampVal((h + 0.08) / 0.34, 0, 1);
+    const elev = h + ridgeSum * (0.28 + 0.92 * landWeight);
+    const moist = sampleWaveSum(g.center, moistWaves);
+    const terrain = classifyTerrain(elev, moist);
+
+    return {
+      id: g.id,
+      center: g.center,
+      corners: g.corners,
+      triSet: g.triSet,
+      neighbors: g.neighbors,
+      sharedEdges: g.sharedEdges,
+      elevation: elev,
+      surfaceHeight: 0,
+      cornerHeights: [],
+      cornerRadii: [],
+      heightMeters: 0,
+      renderRadius: 1.0,
+      oceanDepth: 0,
+      pines: null,
+      terrain,
+      hasRiver: false,
+      riverFlow: 0,
+      riverNext: null,
+      owner: null,
+      city: false,
+      resource: null,
+      mine: null,        // { companyId, level }
+      mineStock: 0,      // physical crates waiting for pickup
+      road: false,
+      port: false,
+      outpost: false,
+      safety: 0.72,
+      underAttackTimer: 0
+    };
+  });
+
+  let landTiles = tiles.filter(t => t.terrain !== 'ocean');
+  const minLand = Math.floor(tiles.length / 2);
+  if (landTiles.length < minLand) {
+    const takeLand = minLand + Math.max(16, Math.floor(tiles.length / 30));
+    const sorted = [...tiles].sort((a, b) => b.elevation - a.elevation);
+    for (let i = 0; i < Math.min(takeLand, sorted.length); i++) {
+      if (sorted[i].terrain === 'ocean') {
+        sorted[i].elevation = Math.max(sorted[i].elevation, 0.04);
+        sorted[i].terrain = 'land';
+      }
+    }
+  }
+  const minMountains = Math.max(26, Math.round(tiles.length * 0.055));
+  if (tiles.filter(t => t.terrain === 'mountain').length < minMountains) {
+    const need = minMountains - tiles.filter(t => t.terrain === 'mountain').length;
+    tiles.filter(t => t.terrain !== 'ocean' && t.terrain !== 'mountain')
+      .sort((a, b) => b.elevation - a.elevation)
+      .slice(0, need)
+      .forEach(t => { t.elevation = Math.max(t.elevation, 0.42); t.terrain = 'mountain'; });
+  }
+  const minHills = Math.max(32, Math.round(tiles.length * 0.070));
+  if (tiles.filter(t => t.terrain === 'hills').length < minHills) {
+    const need = minHills - tiles.filter(t => t.terrain === 'hills').length;
+    tiles.filter(t => t.terrain !== 'ocean' && t.terrain !== 'mountain' && t.terrain !== 'hills')
+      .sort((a, b) => b.elevation - a.elevation)
+      .slice(0, need)
+      .forEach(t => { t.elevation = Math.max(t.elevation, 0.27); t.terrain = 'hills'; });
+  }
+
+  const rivers = generateRivers(tiles);
+  landTiles = tiles.filter(t => t.terrain !== 'ocean');
+  const mainOcean = getMainOceanSet(tiles);
+
+  // Pick 6 well-spaced capitals (prefer player 0 & AI capitals near main navigable ocean)
+  const capitals = [];
+  const playerCap = landTiles.find(t =>
+      (t.terrain === 'land' || t.terrain === 'valley' || t.terrain === 'forest') &&
+      t.neighbors.filter(n => tiles[n].terrain !== 'ocean').length >= 4 &&
+      t.neighbors.some(n => tiles[n].terrain !== 'ocean' && tiles[n].neighbors.some(n2 => mainOcean.has(n2)))
+    ) || landTiles.find(t =>
+      (t.terrain === 'land' || t.terrain === 'valley' || t.terrain === 'forest') &&
+      t.neighbors.filter(n => tiles[n].terrain !== 'ocean').length >= 4 &&
+      t.neighbors.some(n => tiles[n].terrain !== 'ocean' && tiles[n].neighbors.some(n2 => tiles[n2].terrain === 'ocean'))
+    ) || landTiles.find(t => t.terrain !== 'mountain' && t.neighbors.filter(n => tiles[n].terrain !== 'ocean').length >= 3)
+    || landTiles[0];
+  capitals.push(playerCap);
+
+  const coastalAccessCands = landTiles.filter(t =>
+    t.terrain !== 'mountain' &&
+    t.neighbors.filter(n => tiles[n].terrain !== 'ocean').length >= 3 &&
+    (t.neighbors.some(n => mainOcean.has(n)) ||
+      t.neighbors.some(n => tiles[n].terrain !== 'ocean' && tiles[n].neighbors.some(n2 => mainOcean.has(n2))))
+  );
+  const aiCapPool = coastalAccessCands.length >= 6 ? coastalAccessCands : landTiles;
+
+  while (capitals.length < 6) {
+    let best = null;
+    let bestMinDist = -1;
+    for (const cand of aiCapPool) {
+      if (cand.terrain === 'mountain' || capitals.includes(cand)) continue;
+      let minD = 99;
+      for (const cap of capitals) {
+        const d = vLen(vSub(cand.center, cap.center));
+        if (d < minD) minD = d;
+      }
+      if (minD > bestMinDist) {
+        bestMinDist = minD;
+        best = cand;
+      }
+    }
+    if (best) capitals.push(best);
+    else break;
+  }
+
+  const areaScale = Math.max(1, tiles.length / 492);
+  const countryCapitals = {};
+  capitals.forEach((cap, cId) => {
+    cap.terrain = cap.hasRiver ? 'valley' : 'land';
+    cap.owner = cId;
+    cap.city = true;
+    cap.road = true;
+    cap.safety = 0.94;
+    countryCapitals[cId] = cap.id;
+
+    const queue = [cap.id];
+    let claimed = 1;
+    const claimTarget = Math.round((cId === 0 ? 15 : 13) * areaScale);
+    while (queue.length && claimed < claimTarget) {
+      const cur = tiles[queue.shift()];
+      for (const nId of cur.neighbors) {
+        if (claimed >= claimTarget) break;
+        const nb = tiles[nId];
+        if (nb.terrain !== 'ocean' && nb.owner === null) {
+          nb.owner = cId;
+          nb.safety = cId === 0 ? 0.84 : 0.82;
+          claimed++;
+          queue.push(nId);
+        }
+      }
+    }
+  });
+
+  computeContinuousHeights(tiles, rivers);
+
+  // Scatter 8 random resources with natural geology bias
+  const resKeys = Object.keys(RESOURCES);
+  const eligible = tiles.filter(t => t.terrain !== 'ocean' && !t.city);
+  for (let i = eligible.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [eligible[i], eligible[j]] = [eligible[j], eligible[i]];
+  }
+
+  const p0Cap = tiles[countryCapitals[0]];
+  const playerTiles = tiles.filter(t => t.owner === 0 && !t.city);
+  const capNeighbors = playerTiles.filter(t => t.neighbors.includes(p0Cap.id));
+  const starterQuarry = capNeighbors.find(t => t.terrain !== 'mountain') || capNeighbors[0];
+  if (starterQuarry) {
+    starterQuarry.resource = 'stone';
+    starterQuarry.road = true;
+  }
+  const remPlayerFood = playerTiles.filter(t => !t.resource)
+    .sort((a, b) => vLen(vSub(a.center, p0Cap.center)) - vLen(vSub(b.center, p0Cap.center)));
+  const p0Food = remPlayerFood.find(t => t.terrain === 'valley' || t.terrain === 'land') || remPlayerFood[0];
+  if (p0Food) p0Food.resource = 'food';
+  const remPlayerWood = playerTiles.filter(t => !t.resource)
+    .sort((a, b) => vLen(vSub(a.center, p0Cap.center)) - vLen(vSub(b.center, p0Cap.center)));
+  const p0Wood = remPlayerWood.find(t => t.terrain === 'forest') || remPlayerWood[0];
+  if (p0Wood) p0Wood.resource = 'wood';
+
+  // Well-spaced frontier deposits right outside player borders
+  const frontier = tiles.filter(t =>
+    t.terrain !== 'ocean' &&
+    t.owner === null &&
+    t.neighbors.some(n => tiles[n].owner === 0)
+  );
+  const frontierRes = ['iron', 'oil', 'copper', 'coal', 'rare'];
+  const maxFrontier = tiles.length >= 1000 ? 8 : 5;
+  const pickedFrontier = [];
+  for (const ft of frontier) {
+    if (pickedFrontier.length >= maxFrontier) break;
+    if (pickedFrontier.every(p => vLen(vSub(p.center, ft.center)) >= 0.08)) pickedFrontier.push(ft);
+  }
+  for (const ft of frontier) {
+    if (pickedFrontier.length >= maxFrontier) break;
+    if (!pickedFrontier.includes(ft)) pickedFrontier.push(ft);
+  }
+  pickedFrontier.forEach((ft, idx) => {
+    ft.resource = frontierRes[idx % frontierRes.length];
+  });
+
+  function connectRoadInTerritory(startId, goalId, ownerId) {
+    const visited = new Set([startId]);
+    const prev = new Map();
+    const q = [startId];
+    while (q.length) {
+      const cur = q.shift();
+      if (cur === goalId) break;
+      for (const nId of tiles[cur].neighbors) {
+        if (visited.has(nId)) continue;
+        const nb = tiles[nId];
+        if (nb.terrain !== 'ocean' && (nb.owner === ownerId || nId === goalId)) {
+          visited.add(nId);
+          prev.set(nId, cur);
+          q.push(nId);
+        }
+      }
+    }
+    let trace = goalId;
+    while (prev.has(trace)) {
+      tiles[trace].road = true;
+      trace = prev.get(trace);
+    }
+  }
+
+  // Ensure each AI country has a connected coastal port and resource mine linked to its Capital
+  [1, 2, 3, 4, 5].forEach((cId, idx) => {
+    const aiCap = tiles[countryCapitals[cId]];
+    const cTiles = tiles.filter(t => t.owner === cId && !t.city)
+      .sort((a, b) => vLen(vSub(a.center, aiCap.center)) - vLen(vSub(b.center, aiCap.center)));
+    const coastal = cTiles.find(t => t.neighbors.some(n => mainOcean.has(n)))
+      || cTiles.find(t => t.neighbors.some(n => tiles[n].terrain === 'ocean'));
+    if (coastal) {
+      coastal.port = true;
+      coastal.road = true;
+      connectRoadInTerritory(aiCap.id, coastal.id, cId);
+    }
+    const aiResPick = ['copper', 'oil', 'rare', 'iron', 'coal'][idx % 5];
+    const target = cTiles.find(t => !t.port && !t.resource) || cTiles[0];
+    if (target) {
+      target.resource = aiResPick;
+      target.road = true;
+      connectRoadInTerritory(aiCap.id, target.id, cId);
+    }
+  });
+
+  const scatterTarget = Math.round(70 * Math.pow(Math.max(1, tiles.length / 492), 0.78));
+  let placed = 0;
+  for (const t of eligible) {
+    if (placed >= scatterTarget) break;
+    if (t.resource || t.owner === 0) continue;
+    if (placed < resKeys.length) {
+      t.resource = resKeys[placed];
+    } else if (t.terrain === 'mountain' && rng() < 0.72) {
+      t.resource = ['iron', 'copper', 'rare', 'stone'][Math.floor(rng() * 4)];
+    } else if (t.terrain === 'hills' && rng() < 0.70) {
+      t.resource = ['coal', 'iron', 'stone', 'copper'][Math.floor(rng() * 4)];
+    } else if (t.terrain === 'valley' && rng() < 0.70) {
+      t.resource = ['food', 'oil', 'coal'][Math.floor(rng() * 3)];
+    } else if (t.terrain === 'forest' && rng() < 0.75) {
+      t.resource = rng() < 0.7 ? 'wood' : 'food';
+    } else {
+      t.resource = resKeys[Math.floor(rng() * resKeys.length)];
+    }
+    placed++;
+  }
+
+  const deals = [
+    {
+      id: 'deal_solis_iron',
+      partnerId: 1,
+      title: 'Staal- & Koperverdrag (Solis)',
+      desc: 'Wissel IJzer/Koper uit per vrachtwagen of schip (+€45/vracht).',
+      resource: 'iron',
+      reward: 45,
+      active: false,
+      status: 'Inactief'
+    },
+    {
+      id: 'deal_valdoria_oil',
+      partnerId: 2,
+      title: 'Brandstofcorridor (Valdoria)',
+      desc: 'Olie- en steenkoolhandel over centrale wegen (+€55/vracht).',
+      resource: 'oil',
+      reward: 55,
+      active: false,
+      status: 'Inactief'
+    },
+    {
+      id: 'deal_kestrel_sea',
+      partnerId: 3,
+      title: 'Zeehandel & Houtexport (Kestrel)',
+      desc: 'Vereist een afgebouwde Haven. Vrachtschepen (+€64/schip).',
+      resource: 'wood',
+      reward: 64,
+      active: false,
+      status: 'Inactief'
+    },
+    {
+      id: 'deal_noordmark_rare',
+      partnerId: 4,
+      title: 'Zeldzame Metalen (Noordmark)',
+      desc: 'Hoogwaardig transport langs verre corridors (+€78/vracht).',
+      resource: 'rare',
+      reward: 78,
+      active: false,
+      status: 'Inactief'
+    },
+    {
+      id: 'deal_orbis_food',
+      partnerId: 5,
+      title: 'Voedsel- & Tolunie (Orbis)',
+      desc: 'Doorgangsrecht voor autonome vrachtwagens (+€36/vracht).',
+      resource: 'food',
+      reward: 36,
+      active: false,
+      status: 'Inactief'
+    }
+  ];
+
+  tiles.forEach(t => {
+    if (t.owner === null && t.terrain !== 'ocean') t.safety = 0.48;
+    if (t.terrain === 'ocean') t.safety = 0.58;
+  });
+
+  sim = {
+    seed,
+    tick: 0,
+    mode: 'sp',
+    speed: 1,
+    money: 1000,
+    population: 240,
+    totalCrews: 4,
+    stock: {
+      oil: 4, iron: 6, copper: 2, coal: 4,
+      food: 10, wood: 14, stone: 24, rare: 0
+    },
+    incomeHistory: [],
+    tiles,
+    rivers,
+    countryCapitals,
+    deals,
+    sites: [],
+    crews: [],
+    convoys: [],
+    patrols: [],
+    raiders: [],
+    sparks: [],
+    nextEntityId: 1,
+    goals: { builtRoad: false, dealActive: false, routeGuarded: false },
+    logs: [],
+    selectedTileId: countryCapitals[0],
+    hoveredTileId: null,
+    previewPath: null,
+    activeTool: 'select',
+    overlay: 'standard',
+    activeTab: 'deals',
+    seaLaneMap: new Map(),
+    seaLaneList: [],
+    cachedPortCount: -1,
+    rng
+  };
+
+  lastGoalsSig = '';
+  lastDealsSig = '';
+  lastInspectorSig = '';
+  lastCompaniesSig = '';
+  lastBuildTabSig = '';
+
+  for (const t of tiles) {
+    t.isCoastal = (t.terrain !== 'ocean') && t.neighbors.some(nId => tiles[nId].terrain === 'ocean');
+    t.isShallowCoast = (t.terrain === 'ocean') && t.neighbors.some(nId => tiles[nId].terrain !== 'ocean');
+  }
+
+  const p0Yaw = Math.atan2(p0Cap.center[0], p0Cap.center[2]);
+  sunAngle = (((p0Yaw + 1.05) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  moonAngle = (((p0Yaw - 1.05) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  lastShadowSunDir = null;
+  texPanX = 0;
+  texPanY = 0;
+  computeSunShadows(tiles, getWorldSunDir());
+  if (typeof syncSunUI === 'function') syncSunUI();
+  if (typeof syncMoonUI === 'function') syncMoonUI();
+
+  pushLog(`Planeet #${seed} (${tiles.length.toLocaleString('nl-NL')} tegels, ${rivers.length} rivieren, bergketens & dalen) klaar.`, 'info');
+  pushLog('Bouwploegen (4/4 vrij) klaar in Nova. Rivierbruggen vragen +Hout; bergpassen +Steen.', 'good');
+  updateGoals();
+  renderAllUI();
+}
+
+let sunAngle = 0.75;
+const SUN_TILT = 0.28;
+const SUN_VISUAL_ORBIT_R = 1.42;
+let sunAuto = true;
+let lastShadowSunDir = null;
+let lastSyncedSunDeg = -1;
+let texPanX = 0;
+let texPanY = 0;
+
+let moonAngle = 2.4;
+const MOON_TILT = -0.18;
+const MOON_ORBIT_R = 1.38;
+const MOON_VISUAL_R = 0.145;
+const TIDE_RADIUS_AMP = 0.0115;
+const TIDE_METERS_AMP = 3.6;
+let moonAuto = true;
+let lastSyncedMoonDeg = -1;
+
+function getWorldSunDir() {
+  const ct = Math.cos(SUN_TILT);
+  return vNorm([ct * Math.sin(sunAngle), Math.sin(SUN_TILT), ct * Math.cos(sunAngle)]);
+}
+
+function getWorldMoonDir() {
+  const ct = Math.cos(MOON_TILT);
+  return vNorm([ct * Math.sin(moonAngle), Math.sin(MOON_TILT), ct * Math.cos(moonAngle)]);
+}
+
+function getMoonState(moonDir, sunDir) {
+  const moonSunDot = clampVal(moonDir[0]*sunDir[0] + moonDir[1]*sunDir[1] + moonDir[2]*sunDir[2], -1, 1);
+  const illumination = clampVal(0.5 * (1 - moonSunDot), 0, 1);
+  const shadowPerp = moonSunDot < -0.92
+    ? Math.sqrt(Math.max(0, 1 - moonSunDot * moonSunDot))
+    : 1.0;
+  const eclipseFactor = moonSunDot < -0.92
+    ? clampVal((shadowPerp - 0.16) / 0.18, 0.16, 1.0)
+    : 1.0;
+  const effectiveIllum = illumination * eclipseFactor;
+  const inEclipse = eclipseFactor < 0.75;
+  const phaseName = inEclipse ? 'Maansverduistering'
+    : illumination < 0.08 ? 'Nieuwe Maan'
+    : illumination < 0.38 ? 'Sikkelmaan'
+    : illumination < 0.62 ? 'Halve Maan'
+    : illumination < 0.90 ? 'Wassende/Afn. Maan'
+    : 'Volle Maan';
+  const alignment = Math.abs(moonSunDot);
+  const tideRegime = alignment > 0.78 ? 'Springtij' : alignment < 0.35 ? 'Doodtij' : 'Normaal tij';
+  return { moonSunDot, illumination, effectiveIllum, eclipseFactor, inEclipse, phaseName, alignment, tideRegime };
+}
+
+function computeTideAtDir(dir, moonDir, sunDir) {
+  const mDot = dir[0]*moonDir[0] + dir[1]*moonDir[1] + dir[2]*moonDir[2];
+  const sDot = dir[0]*sunDir[0] + dir[1]*sunDir[1] + dir[2]*sunDir[2];
+  const lunarP2 = 1.5 * mDot * mDot - 0.5;
+  const solarP2 = 1.5 * sDot * sDot - 0.5;
+  const tideFactor = 0.74 * lunarP2 + 0.26 * solarP2;
+  const alignment = Math.abs(moonDir[0]*sunDir[0] + moonDir[1]*sunDir[1] + moonDir[2]*sunDir[2]);
+  return {
+    tideFactor,
+    seaRadiusDelta: tideFactor * TIDE_RADIUS_AMP,
+    tideMeters: tideFactor * TIDE_METERS_AMP,
+    isSpringTide: alignment > 0.78,
+    isNeapTide: alignment < 0.35
+  };
+}
+
+function formatTideLabel(tide) {
+  const val = tide.tideMeters;
+  const sign = val >= 0 ? '+' : '−';
+  const absStr = Math.abs(val).toFixed(1).replace('.', ',');
+  const regime = tide.isSpringTide ? 'Springtij' : tide.isNeapTide ? 'Doodtij' : (tide.tideFactor < -0.15 ? 'Eb' : 'Vloed');
+  const state = tide.tideFactor > 0.24 ? 'Hoogwater' : tide.tideFactor < -0.15 ? 'Laagwater' : 'Middentij';
+  return `${state} (${sign}${absStr} m • ${regime})`;
+}
+
+function computeSunShadows(tiles, sunDir) {
+  const n = tiles.length;
+  const rawShadow = new Float64Array(n);
+  const candidates = [];
+
+  for (let i = 0; i < n; i++) {
+    const t = tiles[i];
+    const sunDot = t.center[0] * sunDir[0] + t.center[1] * sunDir[1] + t.center[2] * sunDir[2];
+    t.sunDot = sunDot;
+    if (sunDot <= -0.06) {
+      rawShadow[i] = 0;
+      continue;
+    }
+
+    const p0r = t.renderRadius || 1.0;
+    const P0x = t.center[0] * p0r;
+    const P0y = t.center[1] * p0r;
+    const P0z = t.center[2] * p0r;
+    const visited = new Set([t.id]);
+    let frontier = [t.id];
+    let maxShadow = 0;
+
+    for (let step = 0; step < 7 && frontier.length > 0; step++) {
+      candidates.length = 0;
+      for (let f = 0; f < frontier.length; f++) {
+        const cur = tiles[frontier[f]];
+        for (const nId of cur.neighbors) {
+          if (visited.has(nId)) continue;
+          visited.add(nId);
+          const nb = tiles[nId];
+          const dotProj = (nb.center[0] - cur.center[0]) * sunDir[0] +
+            (nb.center[1] - cur.center[1]) * sunDir[1] +
+            (nb.center[2] - cur.center[2]) * sunDir[2];
+          if (dotProj > 0.008) {
+            const totProj = (nb.center[0] - t.center[0]) * sunDir[0] +
+              (nb.center[1] - t.center[1]) * sunDir[1] +
+              (nb.center[2] - t.center[2]) * sunDir[2];
+            candidates.push({ id: nId, totProj });
+          }
+        }
+      }
+      if (candidates.length === 0) break;
+      candidates.sort((a, b) => b.totProj - a.totProj);
+      const nextFrontier = [];
+      const lim = Math.min(2, candidates.length);
+      for (let c = 0; c < lim; c++) {
+        const cid = candidates[c].id;
+        nextFrontier.push(cid);
+        const nb = tiles[cid];
+        const nbr = nb.renderRadius || 1.0;
+        const dx = nb.center[0] * nbr - P0x;
+        const dy = nb.center[1] * nbr - P0y;
+        const dz = nb.center[2] * nbr - P0z;
+        const s = dx * sunDir[0] + dy * sunDir[1] + dz * sunDir[2];
+        if (s > 0.002) {
+          const rx = P0x + s * sunDir[0];
+          const ry = P0y + s * sunDir[1];
+          const rz = P0z + s * sunDir[2];
+          const rRay = Math.hypot(rx, ry, rz);
+          const excess = nbr - rRay;
+          if (excess > 0) {
+            const sh = clampVal(excess / 0.018, 0, 1);
+            if (sh > maxShadow) maxShadow = sh;
+          }
+        }
+      }
+      frontier = nextFrontier;
+    }
+    rawShadow[i] = maxShadow;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const t = tiles[i];
+    if (t.sunDot <= -0.08) {
+      t.castShadow = 0;
+      continue;
+    }
+    let sumNb = 0;
+    const nbLen = t.neighbors.length || 1;
+    for (const nId of t.neighbors) sumNb += rawShadow[nId];
+    t.castShadow = 0.62 * rawShadow[i] + 0.38 * (sumNb / nbLen);
+  }
+}
+
+function pushLog(msg, kind = 'info') {
+  sim.logs.unshift({ tick: sim.tick, msg, kind });
+  if (sim.logs.length > 26) sim.logs.pop();
+  renderLogUI();
+}
+
+// ============================================================================
+// 2. PATHFINDING & LOGISTICS GRAPH
+// ============================================================================
+
+function getPlayerBuiltNetwork() {
+  const capId = sim.countryCapitals[0];
+  const visited = new Set([capId]);
+  const q = [capId];
+  while (q.length) {
+    const id = q.shift();
+    const t = sim.tiles[id];
+    for (const nId of t.neighbors) {
+      const nb = sim.tiles[nId];
+      if (!visited.has(nId) && (nb.road || nb.port || nb.city) && (nb.owner === 0 || nb.owner === null)) {
+        visited.add(nId);
+        q.push(nId);
+      }
+    }
+  }
+  return visited;
+}
+
+function hasSite(tileId, type = null) {
+  return sim.sites.some(s => s.tileId === tileId && (type === null || s.type === type));
+}
+
+class MinHeap {
+  constructor() { this.items = []; }
+  get size() { return this.items.length; }
+  push(id, prio) {
+    const arr = this.items;
+    arr.push({ id, prio });
+    let idx = arr.length - 1;
+    while (idx > 0) {
+      const parent = (idx - 1) >> 1;
+      if (arr[parent].prio <= arr[idx].prio) break;
+      const tmp = arr[parent]; arr[parent] = arr[idx]; arr[idx] = tmp;
+      idx = parent;
+    }
+  }
+  pop() {
+    const arr = this.items;
+    const top = arr[0];
+    const last = arr.pop();
+    if (arr.length > 0) {
+      arr[0] = last;
+      let idx = 0;
+      while (true) {
+        const l = idx * 2 + 1;
+        if (l >= arr.length) break;
+        const r = l + 1;
+        const smallest = (r < arr.length && arr[r].prio < arr[l].prio) ? r : l;
+        if (arr[idx].prio <= arr[smallest].prio) break;
+        const tmp = arr[idx]; arr[idx] = arr[smallest]; arr[smallest] = tmp;
+        idx = smallest;
+      }
+    }
+    return top;
+  }
+}
+
+// Shortest land path for planning road construction sites (uses already built + planned roads as base)
+function findRoadPlanPath(targetId) {
+  const target = sim.tiles[targetId];
+  if (!target || target.terrain === 'ocean') return null;
+  if (target.road || target.city || hasSite(targetId, 'road')) return [];
+
+  const network = getPlayerBuiltNetwork();
+  const plannedRoads = new Set(sim.sites.filter(s => s.type === 'road').map(s => s.tileId));
+
+  const dist = new Map();
+  const prev = new Map();
+  const heap = new MinHeap();
+
+  for (const id of network) { dist.set(id, 0); heap.push(id, 0); }
+  for (const id of plannedRoads) {
+    if (!dist.has(id)) { dist.set(id, 0.2); heap.push(id, 0.2); }
+  }
+
+  while (heap.size > 0) {
+    const top = heap.pop();
+    const curId = top.id;
+    const curD = dist.get(curId);
+    if (curD === undefined || top.prio > curD + 1e-6) continue;
+    if (curId === targetId) break;
+
+    const curTile = sim.tiles[curId];
+    for (const nId of curTile.neighbors) {
+      const nb = sim.tiles[nId];
+      if (nb.terrain === 'ocean') continue;
+      if (nb.owner !== null && nb.owner !== 0 && nb.city) continue;
+      const alreadyPlanned = nb.road || nb.city || plannedRoads.has(nId);
+      let stepCost;
+      if (alreadyPlanned) {
+        stepCost = 0.1;
+      } else {
+        const baseTerrain = nb.terrain === 'valley' ? 0.85 : nb.terrain === 'hills' ? 1.35 : nb.terrain === 'mountain' ? 2.4 : 1.0;
+        const bridgeCost = nb.hasRiver ? 0.65 : 0;
+        const slopeCost = Math.abs(nb.elevation - curTile.elevation) * 2.2;
+        stepCost = baseTerrain + bridgeCost + slopeCost;
+      }
+      const nd = curD + stepCost;
+      if (!dist.has(nId) || nd < dist.get(nId)) {
+        dist.set(nId, nd);
+        prev.set(nId, curId);
+        heap.push(nId, nd);
+      }
+    }
+  }
+
+  if (!prev.has(targetId)) return null;
+  const toBuild = [];
+  let cur = targetId;
+  while (cur !== undefined && !network.has(cur) && !plannedRoads.has(cur)) {
+    const ct = sim.tiles[cur];
+    if (!ct.road && !ct.city && !hasSite(cur, 'road')) {
+      toBuild.unshift(cur);
+    }
+    cur = prev.get(cur);
+  }
+  return toBuild;
+}
+
+// Shortest path along ALREADY-BUILT roads for worker crews & trucks
+function findBuiltRoadPath(startId, goalId) {
+  if (startId === goalId) return [startId];
+  const dist = new Map([[startId, 0]]);
+  const prev = new Map();
+  const q = [startId];
+  while (q.length) {
+    const curId = q.shift();
+    if (curId === goalId) break;
+    const cur = sim.tiles[curId];
+    for (const nId of cur.neighbors) {
+      if (dist.has(nId)) continue;
+      const nb = sim.tiles[nId];
+      // Can step onto goalId even if goalId is the construction site adjacent to built road
+      if (nId === goalId || (nb.terrain !== 'ocean' && (nb.road || nb.city || nb.port))) {
+        dist.set(nId, dist.get(curId) + 1);
+        prev.set(nId, curId);
+        q.push(nId);
+      }
+    }
+  }
+  if (!prev.has(goalId)) return null;
+  const path = [goalId];
+  let c = goalId;
+  while (c !== startId) {
+    c = prev.get(c);
+    path.unshift(c);
+  }
+  return path;
+}
+
+function getMainOceanSet(tiles) {
+  const seen = new Set();
+  let best = new Set();
+  for (let i = 0; i < tiles.length; i++) {
+    if (tiles[i].terrain !== 'ocean' || seen.has(i)) continue;
+    const comp = new Set([i]);
+    const q = [i];
+    seen.add(i);
+    while (q.length > 0) {
+      const cur = tiles[q.shift()];
+      for (const nId of cur.neighbors) {
+        if (!seen.has(nId) && tiles[nId].terrain === 'ocean') {
+          seen.add(nId);
+          comp.add(nId);
+          q.push(nId);
+        }
+      }
+    }
+    if (comp.size > best.size) best = comp;
+  }
+  return best;
+}
+
+// Strict A* Ocean-Only Sea Path between two completed Ports (never crossing land)
+function findOceanPath(portAId, portBId) {
+  if (portAId === portBId) return [portAId];
+  const portA = sim.tiles[portAId];
+  const portB = sim.tiles[portBId];
+  if (!portA || !portB) return null;
+
+  const goalOceanSet = new Set();
+  for (const nId of portB.neighbors) {
+    if (sim.tiles[nId].terrain === 'ocean') goalOceanSet.add(nId);
+  }
+  if (goalOceanSet.size === 0) return null;
+
+  const goalCenter = portB.center;
+  const heurScale = Math.sqrt(sim.tiles.length / 492) * 1.15;
+  const gScore = new Map();
+  const prev = new Map();
+  const heap = new MinHeap();
+
+  for (const nId of portA.neighbors) {
+    if (sim.tiles[nId].terrain !== 'ocean') continue;
+    gScore.set(nId, 1.0);
+    prev.set(nId, portAId);
+    const h = vLen(vSub(sim.tiles[nId].center, goalCenter)) * heurScale;
+    heap.push(nId, 1.0 + h);
+  }
+
+  let reachedEndOcean = null;
+  while (heap.size > 0) {
+    const top = heap.pop();
+    const curId = top.id;
+    const curG = gScore.get(curId);
+    if (curG === undefined || top.prio > curG + vLen(vSub(sim.tiles[curId].center, goalCenter)) * heurScale + 0.05) continue;
+
+    if (goalOceanSet.has(curId)) {
+      reachedEndOcean = curId;
+      break;
+    }
+
+    const cur = sim.tiles[curId];
+    for (const nId of cur.neighbors) {
+      const nb = sim.tiles[nId];
+      if (nb.terrain !== 'ocean') continue;
+      const ng = curG + 1.0;
+      if (!gScore.has(nId) || ng < gScore.get(nId)) {
+        gScore.set(nId, ng);
+        prev.set(nId, curId);
+        const h = vLen(vSub(nb.center, goalCenter)) * heurScale;
+        heap.push(nId, ng + h);
+      }
+    }
+  }
+
+  if (reachedEndOcean === null) return null;
+  const seq = [portBId];
+  let step = reachedEndOcean;
+  while (step !== undefined && step !== portAId) {
+    seq.unshift(step);
+    step = prev.get(step);
+  }
+  seq.unshift(portAId);
+  return seq;
+}
+
+function ensureSeaLanes() {
+  if (!sim || !sim.tiles) return;
+  let portCount = 0;
+  for (let i = 0; i < sim.tiles.length; i++) {
+    if (sim.tiles[i].port) portCount++;
+  }
+  if (portCount === sim.cachedPortCount) return;
+
+  sim.cachedPortCount = portCount;
+  sim.seaLaneMap = new Map();
+  sim.seaLaneList = [];
+  const ports = sim.tiles.filter(t => t.port).map(t => t.id);
+  for (let i = 0; i < ports.length; i++) {
+    for (let j = i + 1; j < ports.length; j++) {
+      const a = ports[i], b = ports[j];
+      const lane = findOceanPath(a, b);
+      if (lane && lane.length >= 3) {
+        sim.seaLaneMap.set(`${a}|${b}`, lane);
+        sim.seaLaneMap.set(`${b}|${a}`, [...lane].reverse());
+        sim.seaLaneList.push(lane);
+      }
+    }
+  }
+}
+
+// Risk-weighted logistics route (finished roads + strict ocean-only sea lanes between finished ports)
+function findConvoyRoute(startId, goalId) {
+  if (startId === goalId) return [startId];
+  ensureSeaLanes();
+  const ports = sim.tiles.filter(t => t.port).map(t => t.id);
+  const dist = new Map([[startId, 0]]);
+  const prev = new Map();
+  const heap = new MinHeap();
+  heap.push(startId, 0);
+
+  while (heap.size > 0) {
+    const top = heap.pop();
+    const curId = top.id;
+    const curD = dist.get(curId);
+    if (curD === undefined || top.prio > curD + 1e-6) continue;
+    if (curId === goalId) break;
+    const cur = sim.tiles[curId];
+
+    const edges = [];
+    for (const nId of cur.neighbors) {
+      const nb = sim.tiles[nId];
+      if (nb.terrain !== 'ocean' && (nb.road || nb.city || nb.port)) {
+        const tf = nb.terrain === 'mountain' ? 0.35 : (nb.terrain === 'valley' ? -0.10 : 0);
+        edges.push({ id: nId, baseCost: 1.0 + tf });
+      }
+    }
+    if (cur.port) {
+      for (const pId of ports) {
+        if (pId === curId) continue;
+        const lane = sim.seaLaneMap.get(`${curId}|${pId}`);
+        if (lane) {
+          edges.push({ id: pId, baseCost: (lane.length - 1) * 0.85 });
+        }
+      }
+    }
+
+    for (const e of edges) {
+      const nb = sim.tiles[e.id];
+      const hasRaider = sim.raiders.some(r => r.tileId === e.id);
+      const dangerPenalty = (1 - nb.safety) * 4.5 + (hasRaider ? 8.5 : 0);
+      const nd = curD + e.baseCost + dangerPenalty;
+      if (!dist.has(e.id) || nd < dist.get(e.id)) {
+        dist.set(e.id, nd);
+        prev.set(e.id, curId);
+        heap.push(e.id, nd);
+      }
+    }
+  }
+
+  if (!prev.has(goalId)) return null;
+  const rev = [goalId];
+  let c = goalId;
+  while (c !== startId) {
+    c = prev.get(c);
+    if (c === undefined) return null;
+    rev.push(c);
+  }
+  rev.reverse();
+
+  // Splice intermediate ocean tiles so ships sail strictly across contiguous Ocean tiles
+  const expanded = [rev[0]];
+  for (let i = 0; i < rev.length - 1; i++) {
+    const a = rev[i], b = rev[i + 1];
+    if (!sim.tiles[a].neighbors.includes(b)) {
+      const lane = sim.seaLaneMap.get(`${a}|${b}`);
+      if (lane && lane.length >= 3) {
+        for (let k = 1; k < lane.length; k++) expanded.push(lane[k]);
+        continue;
+      }
+    }
+    expanded.push(b);
+  }
+  return expanded;
+}
+
+// ============================================================================
+// 3. COMMAND PROCESSOR (Creates Planned Sites -> Workers Must Build!)
+// ============================================================================
+
+function hasMaterials(mats) {
+  return Object.entries(mats).every(([k, amt]) => (sim.stock[k] || 0) >= amt);
+}
+
+function formatMats(mats) {
+  return Object.entries(mats).map(([k, amt]) => `${amt} ${RESOURCES[k].name}`).join(' + ');
+}
+
+function dispatchCommand(cmd) {
+  if (!sim) return;
+  const t = sim.tiles[cmd.tileId];
+  if (!t) return;
+
+  if (cmd.type === 'plan_road') {
+    const path = findRoadPlanPath(cmd.tileId);
+    if (!path || path.length === 0) {
+      pushLog('Deze tegel heeft al een weg of bouwplan, of is onbereikbaar over land.', 'warn');
+      return;
+    }
+    let totalMoney = 0;
+    path.forEach(tileId => { totalMoney += getRoadSpecs(sim.tiles[tileId]).money; });
+    if (sim.money < totalMoney) {
+      pushLog(`Onvoldoende budget voor ${path.length} geplande wegtegel(s) (€${totalMoney} nodig).`, 'warn');
+      return;
+    }
+    sim.money -= totalMoney;
+    path.forEach(tileId => {
+      const specs = getRoadSpecs(sim.tiles[tileId]);
+      sim.sites.push({
+        id: sim.nextEntityId++,
+        tileId,
+        type: 'road',
+        status: 'waiting_crew',
+        progress: 0,
+        mats: { ...specs.mats },
+        matsDelivered: false
+      });
+    });
+    const hasBridge = path.some(id => sim.tiles[id].hasRiver);
+    const hasMtn = path.some(id => sim.tiles[id].terrain === 'mountain');
+    const note = hasBridge ? ' (incl. rivierbrug: extra Hout)' : hasMtn ? ' (incl. bergpas: extra Steen)' : '';
+    pushLog(`Bouwplan voor ${path.length} wegtegel(s) ingepland (-€${totalMoney})${note}. Bouwploegen vertrekken!`, 'good');
+  }
+  else if (cmd.type === 'plan_port') {
+    const isCoastal = t.terrain !== 'ocean' && t.neighbors.some(n => sim.tiles[n].terrain === 'ocean');
+    if (!isCoastal) {
+      pushLog('Een Haven moet op een kusttegel naast de oceaan gepland worden.', 'warn');
+      return;
+    }
+    if (t.port || hasSite(t.id, 'port')) {
+      pushLog('Hier staat of komt al een Haven.', 'warn');
+      return;
+    }
+    if (t.owner !== 0 && t.owner !== null) {
+      pushLog('Je kunt geen haven bouwen in het gebied van een ander land.', 'warn');
+      return;
+    }
+    const net = getPlayerBuiltNetwork();
+    const reachable = net.has(t.id) || t.neighbors.some(n => net.has(n));
+    if (!reachable) {
+      pushLog('Sluit deze kusttegel eerst aan met een voltooide Weg zodat bouwploegen erbij kunnen.', 'warn');
+      return;
+    }
+    if (sim.money < SITE_COSTS.port.money) {
+      pushLog(`Onvoldoende budget voor Havenplan (€${SITE_COSTS.port.money} nodig).`, 'warn');
+      return;
+    }
+    sim.money -= SITE_COSTS.port.money;
+    sim.sites.push({
+      id: sim.nextEntityId++,
+      tileId: t.id,
+      type: 'port',
+      status: 'waiting_crew',
+      progress: 0,
+      mats: { ...SITE_COSTS.port.mats },
+      matsDelivered: false
+    });
+    pushLog(`Haven bouwplan op tegel #${t.id} (-€${SITE_COSTS.port.money}). Vereist ${formatMats(SITE_COSTS.port.mats)}.`, 'good');
+  }
+  else if (cmd.type === 'plan_outpost') {
+    if (t.terrain === 'ocean') {
+      pushLog('Wachtposten kunnen alleen op land of wegen geplaatst worden.', 'warn');
+      return;
+    }
+    if (t.outpost || hasSite(t.id, 'outpost')) {
+      pushLog('Hier staat of komt al een Wachtpost.', 'warn');
+      return;
+    }
+    if (t.owner !== 0 && t.owner !== null && !t.road) {
+      pushLog('Bouw wachtposten langs jouw eigen grenzen of wegen.', 'warn');
+      return;
+    }
+    const net = getPlayerBuiltNetwork();
+    const reachable = net.has(t.id) || t.neighbors.some(n => net.has(n));
+    if (!reachable) {
+      pushLog('Bouwploegen moeten deze tegel eerst via een weg kunnen bereiken.', 'warn');
+      return;
+    }
+    if (sim.money < SITE_COSTS.outpost.money) {
+      pushLog(`Onvoldoende budget voor Wachtpost (€${SITE_COSTS.outpost.money} nodig).`, 'warn');
+      return;
+    }
+    sim.money -= SITE_COSTS.outpost.money;
+    sim.sites.push({
+      id: sim.nextEntityId++,
+      tileId: t.id,
+      type: 'outpost',
+      status: 'waiting_crew',
+      progress: 0,
+      mats: { ...SITE_COSTS.outpost.mats },
+      matsDelivered: false
+    });
+    pushLog(`Wachtpost gepland op tegel #${t.id} (-€${SITE_COSTS.outpost.money}). Vereist ${formatMats(SITE_COSTS.outpost.mats)}.`, 'good');
+  }
+  else if (cmd.type === 'deploy_patrol') {
+    if (!t.road && !t.city && !t.port) {
+      pushLog('Patrouilles rijden over voltooide Wegen. Klik op een voltooide wegtegel.', 'warn');
+      return;
+    }
+    if (sim.patrols.length >= 8) {
+      pushLog('Maximum van 8 actieve patrouilles op de planeet bereikt.', 'warn');
+      return;
+    }
+    if (sim.money < PATROL_COST) {
+      pushLog(`Onvoldoende budget voor een Patrouille (€${PATROL_COST} nodig).`, 'warn');
+      return;
+    }
+    sim.money -= PATROL_COST;
+    sim.patrols.push({
+      id: sim.nextEntityId++,
+      tileId: t.id,
+      targetId: t.id,
+      progress: 0,
+      cooldown: 0
+    });
+    sim.goals.routeGuarded = true;
+    pushLog(`Patrouille-eenheid ingezet vanaf tegel #${t.id} (-€${PATROL_COST}).`, 'good');
+  }
+
+  updateGoals();
+  renderAllUI();
+}
+
+// ============================================================================
+// 4. SIMULATION TICK (10 Hz Fixed Step)
+// ============================================================================
+
+function stepSimulation() {
+  sim.tick++;
+  ensureSeaLanes();
+  const moveMult = Math.min(2.1, Math.max(1, Math.sqrt(sim.tiles.length / 492)));
+
+  // Passive city baseline tax & tiny quarry fallback if needed
+  if (sim.tick % 25 === 0) sim.money += 18;
+
+  // 1. Update safety aura
+  sim.tiles.forEach(t => {
+    if (t.underAttackTimer > 0) t.underAttackTimer--;
+    if (t.outpost) {
+      t.safety = Math.min(0.98, t.safety + 0.04);
+      t.neighbors.forEach(nId => {
+        sim.tiles[nId].safety = Math.min(0.94, sim.tiles[nId].safety + 0.02);
+      });
+    } else if (t.terrain !== 'ocean') {
+      const base = t.owner === 0 ? 0.72 : (t.owner !== null ? 0.74 : 0.45);
+      t.safety += (base - t.safety) * 0.015;
+    }
+  });
+
+  // 2. Dispatch Free Worker Crews to reachable Planned Construction Sites
+  const capId = sim.countryCapitals[0];
+  if (sim.sites.length > 0 && sim.crews.length < sim.totalCrews) {
+    const builtNet = getPlayerBuiltNetwork();
+    for (const site of sim.sites) {
+      if (sim.crews.length >= sim.totalCrews) break;
+      if (sim.crews.some(c => c.siteId === site.id)) continue;
+
+      const t = sim.tiles[site.tileId];
+      const reachable = builtNet.has(t.id) || t.neighbors.some(n => builtNet.has(n));
+      if (!reachable) {
+        site.status = 'waiting_road';
+        continue;
+      }
+
+      if (!site.matsDelivered) {
+        if (!hasMaterials(site.mats)) {
+          site.status = 'waiting_materials';
+          continue;
+        }
+        // Deduct physical building materials from Capital stockpile as crew loads truck!
+        Object.entries(site.mats).forEach(([k, amt]) => { sim.stock[k] -= amt; });
+        site.matsDelivered = true;
+      }
+
+      const path = findBuiltRoadPath(capId, site.tileId);
+      if (!path) {
+        site.status = 'waiting_road';
+        continue;
+      }
+      site.status = 'crew_enroute';
+      sim.crews.push({
+        id: sim.nextEntityId++,
+        siteId: site.id,
+        tileId: capId,
+        path,
+        segIdx: 0,
+        progress: 0,
+        state: 'traveling', // 'traveling' | 'building' | 'returning' | 'blocked'
+        carrying: site.mats
+      });
+      pushLog(`Bouwploeg vertrekt met ${formatMats(site.mats)} naar ${SITE_COSTS[site.type].label} #${site.tileId}.`, 'info');
+    }
+  }
+
+  // 3. Move & Work Worker Crews (Real non-instant building!)
+  for (let i = sim.crews.length - 1; i >= 0; i--) {
+    const crew = sim.crews[i];
+    const site = sim.sites.find(s => s.id === crew.siteId);
+
+    // Check raider hazard near crew
+    const nearRaider = sim.raiders.some(r =>
+      r.tileId === crew.tileId || sim.tiles[crew.tileId].neighbors.includes(r.tileId)
+    );
+    const guarded = sim.tiles[crew.tileId].outpost ||
+      sim.tiles[crew.tileId].neighbors.some(n => sim.tiles[n].outpost) ||
+      sim.patrols.some(p => p.tileId === crew.tileId || sim.tiles[crew.tileId].neighbors.includes(p.tileId));
+
+    if (nearRaider && !guarded) {
+      if (crew.state !== 'blocked') {
+        crew.state = 'blocked';
+        if (site) site.status = 'blocked_raider';
+        pushLog(`Bouwploeg bij tegel #${crew.tileId} wacht door rovers! Plaats bewaking.`, 'danger');
+      }
+      continue;
+    } else if (crew.state === 'blocked') {
+      crew.state = crew.segIdx >= crew.path.length - 1 ? 'building' : 'traveling';
+      if (site) site.status = crew.state === 'building' ? 'building' : 'crew_enroute';
+    }
+
+    if (crew.state === 'traveling') {
+      if (crew.segIdx >= crew.path.length - 1) {
+        crew.state = 'building';
+        if (site) site.status = 'building';
+      } else {
+        crew.progress += 0.14 * moveMult;
+        if (crew.progress >= 1) {
+          crew.segIdx++;
+          crew.tileId = crew.path[crew.segIdx];
+          crew.progress = 0;
+        }
+      }
+    }
+    else if (crew.state === 'building') {
+      if (!site) {
+        // Site disappeared; return to capital
+        crew.path = findBuiltRoadPath(crew.tileId, capId) || [crew.tileId];
+        crew.segIdx = 0;
+        crew.progress = 0;
+        crew.state = 'returning';
+        continue;
+      }
+      const buildSpeed = site.type === 'road'
+        ? getRoadSpecs(sim.tiles[site.tileId]).buildSpeed
+        : SITE_COSTS[site.type].buildSpeed;
+      site.status = 'building';
+      site.progress = Math.min(100, site.progress + buildSpeed);
+      if (site.progress >= 100) {
+        const ft = sim.tiles[site.tileId];
+        if (site.type === 'road') {
+          ft.road = true;
+          if (ft.owner === null) ft.owner = 0;
+          sim.goals.builtRoad = true;
+        } else if (site.type === 'port') {
+          ft.port = true;
+          ft.road = true;
+          if (ft.owner === null) ft.owner = 0;
+        } else if (site.type === 'outpost') {
+          ft.outpost = true;
+          if (ft.owner === null) ft.owner = 0;
+          ft.safety = 0.96;
+          ft.neighbors.forEach(nId => {
+            sim.tiles[nId].safety = Math.min(0.95, sim.tiles[nId].safety + 0.35);
+          });
+          sim.goals.routeGuarded = true;
+        }
+        sim.sparks.push({ tileId: ft.id, ttl: 6, color: '#22C55E' });
+        const builtLabel = site.type === 'road'
+          ? (ft.hasRiver ? 'Brug' : (ft.terrain === 'mountain' ? 'Bergpas' : 'Weg'))
+          : SITE_COSTS[site.type].label;
+        pushLog(`${builtLabel} op tegel #${ft.id} is afgebouwd door je ploeg!`, 'good');
+        sim.sites = sim.sites.filter(s => s.id !== site.id);
+
+        // Return crew visibly back to Capital
+        crew.path = findBuiltRoadPath(crew.tileId, capId) || [capId];
+        crew.segIdx = 0;
+        crew.progress = 0;
+        crew.state = 'returning';
+        crew.carrying = null;
+      }
+    }
+    else if (crew.state === 'returning') {
+      if (crew.segIdx >= crew.path.length - 1) {
+        sim.crews.splice(i, 1); // Crew arrives back in Capital and becomes free!
+      } else {
+        crew.progress += 0.16 * moveMult;
+        if (crew.progress >= 1) {
+          crew.segIdx++;
+          crew.tileId = crew.path[crew.segIdx];
+          crew.progress = 0;
+        }
+      }
+    }
+  }
+
+  // 4. Autonomous Companies: open mines on connected resources + extract physical stock!
+  if (sim.tick % 10 === 0) {
+    const builtNet = getPlayerBuiltNetwork();
+    for (const id of builtNet) {
+      const t = sim.tiles[id];
+      if (t.resource && !t.mine) {
+        const comp = COMPANIES.find(c => c.specialty.includes(t.resource)) || COMPANIES[0];
+        t.mine = { companyId: comp.id, level: 1 };
+        t.mineStock = 3;
+        pushLog(`${comp.name} opende automatisch een ${RESOURCES[t.resource].name}-mijn op tegel #${t.id}.`, 'good');
+      }
+    }
+  }
+
+  // Mines physically extract crates into mineStock every 15 ticks
+  if (sim.tick % 15 === 0) {
+    for (const t of sim.tiles) {
+      if (t.mine && t.mineStock < 10) {
+        t.mineStock += 1;
+      }
+    }
+  }
+
+  // 5. Autonomous Companies: dispatch two-way physical cargo trucks & deal ships
+  if (sim.tick % 12 === 0 && sim.convoys.length < 22) {
+    const playerMines = sim.tiles.filter(t => t.mine && t.mineStock >= 2 && (t.owner === 0 || t.owner === null));
+    for (const mineTile of playerMines) {
+      if (sim.convoys.some(c => c.mineId === mineTile.id && !c.dealId)) continue;
+      const toMinePath = findConvoyRoute(capId, mineTile.id);
+      if (toMinePath && toMinePath.length >= 2) {
+        sim.convoys.push({
+          id: sim.nextEntityId++,
+          companyId: mineTile.mine.companyId,
+          mineId: mineTile.id,
+          destId: capId,
+          phase: 'to_mine', // empty truck goes to mine -> loads crates -> returns loaded!
+          path: toMinePath,
+          segIdx: 0,
+          progress: 0,
+          res: mineTile.resource,
+          amount: 0,
+          reward: RESOURCES[mineTile.resource].value,
+          isShip: false,
+          dealId: null,
+          hp: 100
+        });
+      }
+    }
+
+    // International deals (loaded trucks/ships between Capitals/Ports)
+    for (const deal of sim.deals) {
+      if (!deal.active) {
+        deal.status = 'Inactief';
+        continue;
+      }
+      const goalId = sim.countryCapitals[deal.partnerId];
+      const path = findConvoyRoute(capId, goalId);
+      if (!path) {
+        deal.status = 'Route nodig (Haven/Weg)';
+        continue;
+      }
+      const minSafety = Math.min(...path.map(id => sim.tiles[id].safety));
+      const raiderOnPath = path.some(id => sim.raiders.some(r => r.tileId === id));
+      if (raiderOnPath || minSafety < 0.36) {
+        deal.status = 'Onveilig! Bewaak route';
+        if (sim.rng() < 0.65) continue;
+      } else {
+        deal.status = 'Leverend';
+      }
+
+      if (!sim.convoys.some(c => c.dealId === deal.id)) {
+        const comp = COMPANIES.find(c => c.specialty.includes(deal.resource)) || COMPANIES[3];
+        sim.convoys.push({
+          id: sim.nextEntityId++,
+          companyId: comp.id,
+          mineId: capId,
+          destId: goalId,
+          phase: 'to_dest',
+          path,
+          segIdx: 0,
+          progress: 0,
+          res: deal.resource,
+          amount: 2,
+          reward: deal.reward,
+          isShip: false,
+          dealId: deal.id,
+          hp: 100
+        });
+      }
+    }
+  }
+
+  // 6. Move Physical Trucks & Ships
+  for (let i = sim.convoys.length - 1; i >= 0; i--) {
+    const cv = sim.convoys[i];
+    const curId = cv.path[cv.segIdx];
+    const nextId = cv.path[cv.segIdx + 1];
+
+    if (nextId === undefined) {
+      if (cv.phase === 'to_mine') {
+        const mt = sim.tiles[cv.mineId];
+        const pickup = Math.min(3, mt.mineStock || 1);
+        mt.mineStock = Math.max(0, mt.mineStock - pickup);
+        cv.amount = Math.max(1, pickup);
+        cv.phase = 'to_dest';
+        const backPath = findConvoyRoute(cv.mineId, cv.destId);
+        if (!backPath || backPath.length < 2) {
+          sim.convoys.splice(i, 1);
+          continue;
+        }
+        cv.path = backPath;
+        cv.segIdx = 0;
+        cv.progress = 0;
+        continue;
+      } else {
+        // Arrived loaded! Physically unload into City stockpile & pay taxes
+        sim.money += cv.reward;
+        if (!cv.dealId && cv.res) {
+          sim.stock[cv.res] = (sim.stock[cv.res] || 0) + cv.amount;
+          if (cv.res === 'food') {
+            sim.population += 20;
+            const targetCrews = Math.min(8, 4 + Math.floor((sim.population - 240) / 100));
+            if (targetCrews > sim.totalCrews) {
+              sim.totalCrews = targetCrews;
+              pushLog(`Bevolking gegroeid naar ${sim.population}! Nieuwe bouwploeg beschikbaar (${sim.totalCrews}).`, 'good');
+            }
+          }
+        }
+        sim.incomeHistory.push({ tick: sim.tick, amount: cv.reward });
+        sim.convoys.splice(i, 1);
+        continue;
+      }
+    }
+
+    cv.isShip = sim.tiles[curId].terrain === 'ocean' || sim.tiles[nextId].terrain === 'ocean';
+    const speedStep = cv.isShip ? 0.14 * moveMult : 0.085 * moveMult;
+    cv.progress += speedStep;
+
+    const raider = sim.raiders.find(r => r.tileId === curId || r.tileId === nextId);
+    if (raider) {
+      const guarded = sim.tiles[curId].outpost || sim.tiles[nextId].outpost ||
+        sim.patrols.some(p => p.tileId === curId || p.tileId === nextId);
+      if (!guarded) {
+        cv.hp -= 12;
+        sim.tiles[curId].safety = Math.max(0.12, sim.tiles[curId].safety - 0.06);
+        sim.tiles[curId].underAttackTimer = 8;
+        if (cv.hp <= 0) {
+          pushLog(`Vrachtkonvooi beroofd nabij tegel #${curId}! Zet een Wachtpost of Patrouille in.`, 'danger');
+          sim.convoys.splice(i, 1);
+          continue;
+        }
+      }
+    }
+
+    if (cv.progress >= 1) {
+      cv.segIdx++;
+      cv.progress = 0;
+    }
+  }
+
+  // 7. Move Patrols
+  for (const pt of sim.patrols) {
+    if (pt.cooldown > 0) pt.cooldown--;
+    sim.tiles[pt.tileId].safety = Math.min(0.97, sim.tiles[pt.tileId].safety + 0.05);
+
+    if (pt.tileId === pt.targetId) {
+      const cur = sim.tiles[pt.tileId];
+      const roadNbs = cur.neighbors.filter(nId => {
+        const nb = sim.tiles[nId];
+        return nb.road || nb.city || nb.port;
+      });
+      if (roadNbs.length > 0) {
+        roadNbs.sort((a, b) => {
+          const ra = sim.raiders.some(r => r.tileId === a) ? -10 : sim.tiles[a].safety;
+          const rb = sim.raiders.some(r => r.tileId === b) ? -10 : sim.tiles[b].safety;
+          return ra - rb + (sim.rng() - 0.5) * 0.4;
+        });
+        pt.targetId = roadNbs[0];
+        pt.progress = 0;
+      }
+    } else {
+      pt.progress += 0.14 * moveMult;
+      if (pt.progress >= 1) {
+        pt.tileId = pt.targetId;
+        pt.progress = 0;
+      }
+    }
+  }
+
+  // 8. Combat & Raider Spawns
+  for (let i = sim.raiders.length - 1; i >= 0; i--) {
+    const rd = sim.raiders[i];
+    rd.pulse = (rd.pulse + 0.15) % (Math.PI * 2);
+    const t = sim.tiles[rd.tileId];
+    const hitByOutpost = t.outpost || t.neighbors.some(n => sim.tiles[n].outpost);
+    const hitByPatrol = sim.patrols.some(p => p.tileId === rd.tileId || t.neighbors.includes(p.tileId));
+
+    if (hitByOutpost || hitByPatrol) {
+      rd.power -= 25;
+      sim.sparks.push({ tileId: rd.tileId, ttl: 6, color: '#38BDF8' });
+      if (rd.power <= 0) {
+        sim.money += 35;
+        t.safety = Math.min(0.86, t.safety + 0.25);
+        pushLog(`Rovers onderschept op tegel #${rd.tileId}! Premie +€35.`, 'good');
+        sim.raiders.splice(i, 1);
+      }
+    }
+  }
+
+  if (sim.tick > 35 && sim.tick % 55 === 0 && sim.raiders.length < 5) {
+    const candidates = sim.tiles.filter(t =>
+      t.road &&
+      !t.port &&
+      !t.city &&
+      !t.outpost &&
+      !sim.sites.some(s => s.tileId === t.id) &&
+      t.neighbors.every(n => !sim.tiles[n].outpost && !sim.tiles[n].city) &&
+      (sim.tick >= 220 || t.neighbors.every(n => sim.tiles[n].neighbors.every(n2 => !sim.tiles[n2].city))) &&
+      !sim.raiders.some(r => r.tileId === t.id)
+    );
+    if (candidates.length > 0) {
+      const target = candidates[Math.floor(sim.rng() * candidates.length)];
+      sim.raiders.push({ id: sim.nextEntityId++, tileId: target.id, power: 50, pulse: 0 });
+      target.safety = Math.max(0.18, target.safety - 0.28);
+      pushLog(`Waarschuwing: rovers gesignaleerd op onbewaakte route (tegel #${target.id})!`, 'danger');
+    }
+  }
+
+  if (sim.mode === 'mp' && sim.tick % 80 === 0) {
+    const rival = sim.tiles.filter(t => t.owner !== null && t.owner !== 0 && !t.outpost && t.road);
+    if (rival.length > 0 && sim.rng() < 0.45) {
+      const pick = rival[Math.floor(sim.rng() * rival.length)];
+      pick.outpost = true;
+      pushLog(`[Server] ${COUNTRIES[pick.owner].short} plaatste een grenspost op tegel #${pick.id}.`, 'info');
+    }
+  }
+
+  sim.incomeHistory = sim.incomeHistory.filter(x => sim.tick - x.tick <= 300);
+
+  for (let i = sim.sparks.length - 1; i >= 0; i--) {
+    sim.sparks[i].ttl--;
+    if (sim.sparks[i].ttl <= 0) sim.sparks.splice(i, 1);
+  }
+
+  updateGoals();
+  if (sim.tick % 3 === 0) {
+    renderHudStats();
+    if (sim.activeTab === 'deals') renderDealsUI();
+    if (sim.activeTab === 'build') renderBuildTabUI();
+    if (sim.activeTab === 'tile' && sim.selectedTileId !== null) renderTileInspector();
+    if (sim.activeTab === 'companies') renderCompaniesUI();
+  }
+}
+
+function updateGoals() {
+  if (!sim) return;
+  if (!sim.goals.builtRoad && sim.tiles.some(t => t.owner === 0 && t.road && !t.city && !t.neighbors.includes(sim.countryCapitals[0]))) {
+    sim.goals.builtRoad = true;
+  }
+  sim.goals.dealActive = sim.deals.some(d => d.active);
+  if (!sim.goals.routeGuarded && (sim.tiles.some(t => t.owner === 0 && t.outpost) || sim.patrols.length > 0)) {
+    sim.goals.routeGuarded = true;
+  }
+  renderGoalsUI();
+}
+
+// ============================================================================
+// 5. 3D SPHERE CAMERA, DIRECTIONAL VEHICLE RENDERER & INPUT
+// ============================================================================
+
+const canvas = document.getElementById('planetCanvas');
+const ctx = canvas.getContext('2d');
+
+let camRot = [1,0,0, 0,1,0, 0,0,1];
+let camZoom = 1.28;
+let isDragging = false;
+let dragMoved = false;
+let lastPtr = { x: 0, y: 0 };
+
+function mulMat3(A, B) {
+  const C = new Array(9).fill(0);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      C[r*3+c] = A[r*3]*B[c] + A[r*3+1]*B[3+c] + A[r*3+2]*B[6+c];
+    }
+  }
+  return C;
+}
+
+function rotY(a) { const c = Math.cos(a), s = Math.sin(a); return [c,0,s, 0,1,0, -s,0,c]; }
+function rotX(a) { const c = Math.cos(a), s = Math.sin(a); return [1,0,0, 0,c,-s, 0,s,c]; }
+
+function applyCameraMat(v) {
+  return [
+    camRot[0]*v[0] + camRot[1]*v[1] + camRot[2]*v[2],
+    camRot[3]*v[0] + camRot[4]*v[1] + camRot[5]*v[2],
+    camRot[6]*v[0] + camRot[7]*v[1] + camRot[8]*v[2]
+  ];
+}
+
+function applyInvCameraMat(v) {
+  return [
+    camRot[0]*v[0] + camRot[3]*v[1] + camRot[6]*v[2],
+    camRot[1]*v[0] + camRot[4]*v[1] + camRot[7]*v[2],
+    camRot[2]*v[0] + camRot[5]*v[1] + camRot[8]*v[2]
+  ];
+}
+
+function focusPlayerCapital() {
+  if (!sim) return;
+  const p = sim.tiles[sim.countryCapitals[0]].center;
+  const yaw = -Math.atan2(p[0], p[2]);
+  const r1 = rotY(yaw);
+  const pYaw = [
+    r1[0]*p[0] + r1[1]*p[1] + r1[2]*p[2],
+    r1[3]*p[0] + r1[4]*p[1] + r1[5]*p[2],
+    r1[6]*p[0] + r1[7]*p[1] + r1[8]*p[2]
+  ];
+  const pitch = Math.atan2(pYaw[1], pYaw[2]);
+  camRot = mulMat3(rotX(pitch), r1);
+}
+
+function getCanvasMetrics() {
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(200, rect.width);
+  const h = Math.max(200, rect.height);
+  const r = Math.min(w, h) * 0.375 * camZoom;
+  return { w, h, cx: w / 2, cy: h / 2, r };
+}
+
+let lastProjectedTiles = [];
+
+function pointInPoly2D(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i].x, yi = pts[i].y;
+    const xj = pts[j].x, yj = pts[j].y;
+    const intersect = ((yi > py) !== (yj > py)) &&
+      (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function pickTileAtScreen(clientX, clientY) {
+  if (!sim) return null;
+  const rect = canvas.getBoundingClientRect();
+  const { cx, cy, r } = getCanvasMetrics();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+
+  // Front-to-back pixel-accurate hit test on elevated continuous terrain tiles (with AABB pre-check)
+  for (let i = lastProjectedTiles.length - 1; i >= 0; i--) {
+    const entry = lastProjectedTiles[i];
+    if (entry.pts && x >= entry.minX && x <= entry.maxX && y >= entry.minY && y <= entry.maxY && pointInPoly2D(x, y, entry.pts)) {
+      return entry.id;
+    }
+  }
+
+  const nx = (x - cx) / r;
+  const ny = -(y - cy) / r;
+  const d2 = nx*nx + ny*ny;
+  if (d2 > 1.0) return null;
+  const nz = Math.sqrt(Math.max(0, 1 - d2));
+  const worldVec = applyInvCameraMat([nx, ny, nz]);
+
+  let bestId = null;
+  let bestDot = -2;
+  for (const t of sim.tiles) {
+    const d = vDot(worldVec, t.center);
+    if (d > bestDot) {
+      bestDot = d;
+      bestId = t.id;
+    }
+  }
+  return bestId;
+}
+
+let themeColors = {};
+const TERRAIN_MATERIAL_NAMES = {
+  ocean: 'Diepzeegolven (Glanzend water)',
+  valley: 'Vruchtbare Rivierklei & Weide',
+  land: 'Grasvlakte & Steppe',
+  forest: 'Dicht Naaldbos (Bladerdak)',
+  hills: 'Heidelandschap & Kiezels',
+  mountain: 'Gelaagd Graniet & Leisteen',
+  snow: 'Alpiene Gletsjersneeuw'
+};
+const MATERIAL_PROPS = {
+  ocean:    { spec: 0.78, shininess: 38, slopeContrast: 0.55 },
+  valley:   { spec: 0.08, shininess: 10, slopeContrast: 0.72 },
+  land:     { spec: 0.06, shininess: 10, slopeContrast: 0.72 },
+  forest:   { spec: 0.02, shininess: 8,  slopeContrast: 0.68 },
+  hills:    { spec: 0.07, shininess: 12, slopeContrast: 0.80 },
+  mountain: { spec: 0.16, shininess: 16, slopeContrast: 0.92 },
+  snow:     { spec: 0.34, shininess: 20, slopeContrast: 0.78 }
+};
+let TERRAIN_PATTERNS = null;
+
+function buildTerrainPatterns(targetCtx) {
+  if (typeof document === 'undefined' || !targetCtx) return null;
+  const size = 128;
+  const makeTile = (drawFn) => {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    drawFn(g);
+    return targetCtx.createPattern(c, 'repeat');
+  };
+
+  const wrapDraw = (fn) => {
+    for (let ox = -size; ox <= size; ox += size) {
+      for (let oy = -size; oy <= size; oy += size) {
+        fn(ox, oy);
+      }
+    }
+  };
+
+  // 1. Ocean: layered translucent wave crests and troughs
+  const ocean = makeTile((g) => {
+    const r = createRng(9101);
+    g.lineCap = 'round';
+    for (let i = 0; i < 42; i++) {
+      const x = r() * size, y = r() * size, len = 14 + r() * 20, amp = 2 + r() * 2.5;
+      const isCrest = i % 2 === 0;
+      g.strokeStyle = isCrest ? 'rgba(186, 230, 253, 0.18)' : 'rgba(3, 18, 42, 0.18)';
+      g.lineWidth = isCrest ? 1.4 : 1.8;
+      wrapDraw((ox, oy) => {
+        g.beginPath();
+        g.moveTo(x + ox, y + oy);
+        g.quadraticCurveTo(x + ox + len * 0.5, y + oy - amp, x + ox + len, y + oy);
+        g.stroke();
+      });
+    }
+  });
+
+  // 2. Valley: alluvial dark loam streaks & lush meadow blades
+  const valley = makeTile((g) => {
+    const r = createRng(9102);
+    g.lineCap = 'round';
+    for (let i = 0; i < 48; i++) {
+      const x = r() * size, y = r() * size, len = 8 + r() * 14;
+      g.strokeStyle = i % 3 === 0 ? 'rgba(220, 252, 200, 0.16)' : 'rgba(14, 62, 28, 0.22)';
+      g.lineWidth = 1.3;
+      wrapDraw((ox, oy) => {
+        g.beginPath();
+        g.moveTo(x + ox, y + oy);
+        g.quadraticCurveTo(x + ox + len * 0.4, y + oy - 1.5, x + ox + len, y + oy + (r() - 0.5) * 3);
+        g.stroke();
+      });
+    }
+  });
+
+  // 3. Land: organic steppe grain & short grass dashes
+  const land = makeTile((g) => {
+    const r = createRng(9103);
+    g.lineCap = 'round';
+    for (let i = 0; i < 65; i++) {
+      const x = r() * size, y = r() * size, ang = (r() - 0.5) * 0.45, len = 5 + r() * 8;
+      g.strokeStyle = i % 2 === 0 ? 'rgba(38, 54, 24, 0.20)' : 'rgba(240, 248, 210, 0.14)';
+      g.lineWidth = 1.1;
+      wrapDraw((ox, oy) => {
+        g.beginPath();
+        g.moveTo(x + ox, y + oy);
+        g.lineTo(x + ox + Math.cos(ang) * len, y + oy + Math.sin(ang) * len);
+        g.stroke();
+      });
+    }
+  });
+
+  // 4. Forest: overlapping pine shadow rings and moss canopy crowns
+  const forest = makeTile((g) => {
+    const r = createRng(9104);
+    for (let i = 0; i < 54; i++) {
+      const x = r() * size, y = r() * size, rad = 5 + r() * 6.5;
+      wrapDraw((ox, oy) => {
+        g.fillStyle = 'rgba(6, 38, 18, 0.34)';
+        g.beginPath();
+        g.arc(x + ox + 1.5, y + oy + 1.8, rad, 0, Math.PI * 2);
+        g.fill();
+
+        g.fillStyle = 'rgba(134, 239, 172, 0.19)';
+        g.beginPath();
+        g.arc(x + ox - 0.8, y + oy - 0.8, rad * 0.62, 0, Math.PI * 2);
+        g.fill();
+      });
+    }
+  });
+
+  // 5. Hills: scattered highland pebbles, heather spots, and scree arcs
+  const hills = makeTile((g) => {
+    const r = createRng(9105);
+    for (let i = 0; i < 52; i++) {
+      const x = r() * size, y = r() * size, rx = 2.2 + r() * 3.8, ry = 1.5 + r() * 2.4;
+      const isHighlight = i % 3 === 0;
+      g.fillStyle = isHighlight ? 'rgba(254, 240, 199, 0.18)' : 'rgba(58, 40, 18, 0.26)';
+      wrapDraw((ox, oy) => {
+        g.beginPath();
+        g.ellipse(x + ox, y + oy, rx, ry, r() * Math.PI, 0, Math.PI * 2);
+        g.fill();
+      });
+    }
+  });
+
+  // 6. Mountain Rock: diagonal fractured granite strata & mineral ridges
+  const mountain = makeTile((g) => {
+    const r = createRng(9106);
+    g.lineCap = 'butt';
+    for (let i = 0; i < 44; i++) {
+      const x = r() * size, y = r() * size, len = 12 + r() * 18, ang = -0.65 + (r() - 0.5) * 0.35;
+      const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
+      wrapDraw((ox, oy) => {
+        g.strokeStyle = 'rgba(15, 23, 42, 0.36)';
+        g.lineWidth = 1.7;
+        g.beginPath();
+        g.moveTo(x + ox, y + oy);
+        g.lineTo(x + ox + dx * 0.55, y + oy + dy * 0.55 + 2.2);
+        g.lineTo(x + ox + dx, y + oy + dy);
+        g.stroke();
+
+        g.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+        g.lineWidth = 1.0;
+        g.beginPath();
+        g.moveTo(x + ox - 1, y + oy - 1.5);
+        g.lineTo(x + ox + dx * 0.55 - 1, y + oy + dy * 0.55 + 0.7);
+        g.lineTo(x + ox + dx - 1, y + oy + dy - 1.5);
+        g.stroke();
+      });
+    }
+  });
+
+  // 7. Snow: wind-swept glacier sastrugi waves & crystalline ice sparkles
+  const snow = makeTile((g) => {
+    const r = createRng(9107);
+    g.lineCap = 'round';
+    for (let i = 0; i < 32; i++) {
+      const x = r() * size, y = r() * size, len = 16 + r() * 20;
+      g.strokeStyle = 'rgba(125, 172, 222, 0.24)';
+      g.lineWidth = 1.6;
+      wrapDraw((ox, oy) => {
+        g.beginPath();
+        g.moveTo(x + ox, y + oy);
+        g.quadraticCurveTo(x + ox + len * 0.5, y + oy - 2.4, x + ox + len, y + oy + 0.8);
+        g.stroke();
+      });
+    }
+    g.fillStyle = 'rgba(255, 255, 255, 0.40)';
+    for (let i = 0; i < 36; i++) {
+      const x = r() * size, y = r() * size;
+      wrapDraw((ox, oy) => {
+        g.fillRect(x + ox, y + oy, 1.8, 1.8);
+      });
+    }
+  });
+
+  return { ocean, valley, land, forest, hills, mountain, snow };
+}
+
+function syncSunUI() {
+  if (typeof document === 'undefined') return;
+  const normAngle = ((sunAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const deg = Math.round(normAngle * 180 / Math.PI) % 360;
+  lastSyncedSunDeg = deg;
+  const slider = document.getElementById('sunSlider');
+  if (slider && document.activeElement !== slider) slider.value = deg;
+  const totalMin = Math.round((normAngle / (Math.PI * 2)) * 1440) % 1440;
+  const hh = String(Math.floor(totalMin / 60)).padStart(2, '0');
+  const mm = String(totalMin % 60).padStart(2, '0');
+  const lbl = document.getElementById('sunTimeLbl');
+  if (lbl) lbl.textContent = `${hh}:${mm}`;
+  const btn = document.getElementById('btnSunAuto');
+  if (btn) btn.classList.toggle('active', sunAuto);
+}
+
+function setSunAngleDeg(deg) {
+  sunAuto = false;
+  const normDeg = ((Number(deg) % 360) + 360) % 360;
+  sunAngle = normDeg * Math.PI / 180;
+  lastShadowSunDir = null;
+  syncSunUI();
+  syncMoonUI();
+}
+
+function toggleSunAuto() {
+  sunAuto = !sunAuto;
+  syncSunUI();
+}
+
+function syncMoonUI() {
+  if (typeof document === 'undefined') return;
+  const normAngle = ((moonAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const deg = Math.round(normAngle * 180 / Math.PI) % 360;
+  lastSyncedMoonDeg = deg;
+  const slider = document.getElementById('moonSlider');
+  if (slider && document.activeElement !== slider) slider.value = deg;
+  const ms = getMoonState(getWorldMoonDir(), getWorldSunDir());
+  const pct = Math.round(ms.illumination * 100);
+  const lbl = document.getElementById('moonPhaseLbl');
+  if (lbl) lbl.textContent = ms.inEclipse ? 'Verduist.' : `${pct}%`;
+  const pill = document.getElementById('moonPill');
+  if (pill) pill.title = `Maan: ${ms.phaseName} (${pct}% verlicht) • ${ms.tideRegime}`;
+  const btn = document.getElementById('btnMoonAuto');
+  if (btn) btn.classList.toggle('active', moonAuto);
+}
+
+function setMoonAngleDeg(deg) {
+  moonAuto = false;
+  const normDeg = ((Number(deg) % 360) + 360) % 360;
+  moonAngle = normDeg * Math.PI / 180;
+  syncMoonUI();
+}
+
+function toggleMoonAuto() {
+  moonAuto = !moonAuto;
+  syncMoonUI();
+}
+
+const STARFIELD_DIRS = (() => {
+  const r = createRng(7711);
+  const stars = [];
+  for (let i = 0; i < 140; i++) {
+    const z = r() * 2 - 1;
+    const phi = r() * Math.PI * 2;
+    const rho = Math.sqrt(Math.max(0, 1 - z * z));
+    stars.push({
+      dir: [rho * Math.cos(phi), z, rho * Math.sin(phi)],
+      size: 0.7 + r() * 1.4,
+      alpha: 0.25 + r() * 0.65,
+      twinkle: r() * Math.PI * 2,
+      warm: i % 5 === 0
+    });
+  }
+  return stars;
+})();
+
+const MOON_MARIA = [
+  { dir: vNorm([0.38, 0.28, 0.88]), rad: 0.56, dark: 0.24 },
+  { dir: vNorm([-0.42, 0.18, 0.89]), rad: 0.50, dark: 0.22 },
+  { dir: vNorm([0.12, -0.34, -0.93]), rad: 0.60, dark: 0.20 },
+  { dir: vNorm([-0.75, 0.45, 0.48]), rad: 0.45, dark: 0.19 },
+  { dir: vNorm([0.65, -0.42, -0.63]), rad: 0.48, dark: 0.21 }
+];
+
+const MOON_CRATERS = (() => {
+  const r = createRng(8842);
+  const arr = [];
+  for (let i = 0; i < 18; i++) {
+    const z = r() * 2 - 1;
+    const phi = r() * Math.PI * 2;
+    const rho = Math.sqrt(Math.max(0, 1 - z * z));
+    arr.push({
+      dir: [rho * Math.cos(phi), z, rho * Math.sin(phi)],
+      rad: 0.13 + r() * 0.16,
+      depth: 0.12 + r() * 0.14
+    });
+  }
+  return arr;
+})();
+
+let moonSpriteCache = { canvas: null, ctx: null, img: null, sig: '' };
+
+function getMoonSpriteCanvas(worldSunDir, eclipseFactor) {
+  if (typeof document === 'undefined') return null;
+  const sig = `${camRot[0].toFixed(2)},${camRot[2].toFixed(2)},${camRot[4].toFixed(2)},${camRot[7].toFixed(2)}:${worldSunDir[0].toFixed(2)},${worldSunDir[1].toFixed(2)},${worldSunDir[2].toFixed(2)}:${eclipseFactor.toFixed(2)}`;
+  const size = 64;
+  if (!moonSpriteCache.canvas) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    moonSpriteCache.canvas = c;
+    moonSpriteCache.ctx = g;
+    moonSpriteCache.img = g.createImageData(size, size);
+  }
+  if (moonSpriteCache.sig === sig) return moonSpriteCache.canvas;
+  moonSpriteCache.sig = sig;
+
+  const data = moonSpriteCache.img.data;
+  const half = (size - 1) * 0.5;
+  const invR = 1 / 29.5;
+  const m0 = camRot[0], m1 = camRot[1], m2 = camRot[2];
+  const m3 = camRot[3], m4 = camRot[4], m5 = camRot[5];
+  const m6 = camRot[6], m7 = camRot[7], m8 = camRot[8];
+  const sx = worldSunDir[0], sy = worldSunDir[1], sz = worldSunDir[2];
+  const eclipseMix = clampVal(1 - eclipseFactor, 0, 1);
+
+  for (let py = 0; py < size; py++) {
+    const ny = -(py - half) * invR;
+    for (let px = 0; px < size; px++) {
+      const nx = (px - half) * invR;
+      const d2 = nx * nx + ny * ny;
+      const idx = (py * size + px) * 4;
+      if (d2 > 1.0) {
+        data[idx + 3] = 0;
+        continue;
+      }
+      const dist = Math.sqrt(d2);
+      const edgeAlpha = dist > 0.94 ? clampVal((1.0 - dist) / 0.06, 0, 1) : 1.0;
+      const nz = Math.sqrt(Math.max(0, 1 - d2));
+
+      // Transform camera-space sphere normal to world space
+      const wx = m0 * nx + m3 * ny + m6 * nz;
+      const wy = m1 * nx + m4 * ny + m7 * nz;
+      const wz = m2 * nx + m5 * ny + m8 * nz;
+
+      let albedo = 0.86;
+      for (let m = 0; m < MOON_MARIA.length; m++) {
+        const ma = MOON_MARIA[m];
+        const dot = wx * ma.dir[0] + wy * ma.dir[1] + wz * ma.dir[2];
+        if (dot > 1 - ma.rad) {
+          albedo -= ((dot - (1 - ma.rad)) / ma.rad) * ma.dark;
+        }
+      }
+      for (let c = 0; c < MOON_CRATERS.length; c++) {
+        const cr = MOON_CRATERS[c];
+        const dot = wx * cr.dir[0] + wy * cr.dir[1] + wz * cr.dir[2];
+        if (dot > 1 - cr.rad) {
+          const u = (1 - dot) / cr.rad;
+          if (u > 0.72) albedo += 0.08;
+          else albedo -= (1 - u) * cr.depth;
+        }
+      }
+      albedo = clampVal(albedo, 0.44, 1.0);
+
+      const sDot = wx * sx + wy * sy + wz * sz;
+      const term = clampVal((sDot + 0.04) / 0.16, 0, 1);
+      const lit = Math.max(0, sDot) * (0.35 + 0.65 * term);
+      const limb = 0.76 + 0.24 * nz;
+
+      const baseLit = lit * (0.28 + 0.72 * eclipseFactor);
+      const rCol = (26 + (236 * albedo * baseLit + 150 * eclipseMix * lit)) * limb;
+      const gCol = (34 + (238 * albedo * baseLit + 52 * eclipseMix * lit)) * limb;
+      const bCol = (52 + (246 * albedo * baseLit + 20 * eclipseMix * lit)) * limb;
+
+      data[idx] = clampVal(Math.round(rCol), 0, 255);
+      data[idx + 1] = clampVal(Math.round(gCol), 0, 255);
+      data[idx + 2] = clampVal(Math.round(bCol), 0, 255);
+      data[idx + 3] = Math.round(edgeAlpha * 255);
+    }
+  }
+  moonSpriteCache.ctx.putImageData(moonSpriteCache.img, 0, 0);
+  return moonSpriteCache.canvas;
+}
+
+function updateThemeColors() {
+  const isLight = document.documentElement.classList.contains('light');
+  themeColors = {
+    isLight,
+    spaceBg: isLight ? '#E6F1F8' : '#08101E',
+    spaceHalo: isLight ? 'rgba(2, 132, 199, 0.22)' : 'rgba(56, 189, 248, 0.26)',
+    oceanDeep: isLight ? [12, 72, 126] : [10, 40, 76],
+    oceanShallow: isLight ? [34, 138, 186] : [25, 102, 146],
+    oceanBase: isLight ? [18, 92, 148] : [13, 59, 102],
+    valleyBase: isLight ? [146, 206, 142] : [48, 104, 68],
+    landBase: isLight ? [194, 214, 186] : [64, 92, 76],
+    forestBase: isLight ? [136, 184, 132] : [40, 78, 54],
+    hillsBase: isLight ? [192, 180, 140] : [104, 96, 68],
+    mountainBase: isLight ? [164, 174, 184] : [102, 114, 128],
+    cliffBase: isLight ? [138, 124, 106] : [68, 60, 50],
+    hillsCliff: isLight ? [148, 130, 104] : [82, 70, 54],
+    mountainCliff: isLight ? [118, 126, 138] : [58, 66, 78],
+    reliefValley: isLight ? [76, 188, 104] : [44, 152, 82],
+    reliefLand: isLight ? [134, 194, 98] : [96, 154, 78],
+    reliefForest: isLight ? [88, 156, 78] : [54, 122, 62],
+    reliefHills: isLight ? [204, 170, 96] : [178, 140, 72],
+    reliefMtn: isLight ? [150, 142, 146] : [130, 122, 128],
+    riverBank: isLight ? '#0F3B57' : '#062840',
+    riverWater: isLight ? '#0284C7' : '#38BDF8',
+    tileBorder: isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.10)',
+    roadColor: isLight ? '#475569' : '#CBD5E1',
+    roadEdge: '#0F172A'
+  };
+  if (typeof ctx !== 'undefined' && ctx && !TERRAIN_PATTERNS) {
+    TERRAIN_PATTERNS = buildTerrainPatterns(ctx);
+  }
+  const btn = document.getElementById('btnTheme');
+  if (btn) btn.textContent = isLight ? 'Donker' : 'Licht';
+}
+
+function toggleTheme() {
+  document.documentElement.classList.toggle('light');
+  updateThemeColors();
+}
+
+function hexToRgb(hex) {
+  const h = hex.replace('#', '');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+
+function lerpRgb(a, b, t) {
+  return [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t
+  ];
+}
+
+function shadeRgb(rgb, light, tintHex = null, tintMix = 0) {
+  let [r, g, b] = rgb;
+  if (tintHex && tintMix > 0) {
+    const t = hexToRgb(tintHex);
+    r = r * (1 - tintMix) + t[0] * tintMix;
+    g = g * (1 - tintMix) + t[1] * tintMix;
+    b = b * (1 - tintMix) + t[2] * tintMix;
+  }
+  return `rgb(${clampVal(Math.round(r * light), 0, 255)}, ${clampVal(Math.round(g * light), 0, 255)}, ${clampVal(Math.round(b * light), 0, 255)})`;
+}
+
+function shadeMaterialRgb(rgb, lightRgb, specAdd = 0, tintHex = null, tintMix = 0, moonSpecAdd = 0) {
+  let [r, g, b] = rgb;
+  if (tintHex && tintMix > 0) {
+    const t = hexToRgb(tintHex);
+    r = r * (1 - tintMix) + t[0] * tintMix;
+    g = g * (1 - tintMix) + t[1] * tintMix;
+    b = b * (1 - tintMix) + t[2] * tintMix;
+  }
+  const rr = clampVal(Math.round(r * lightRgb[0] + specAdd + moonSpecAdd * 0.78), 0, 255);
+  const gg = clampVal(Math.round(g * lightRgb[1] + specAdd * 0.96 + moonSpecAdd * 0.88), 0, 255);
+  const bb = clampVal(Math.round(b * lightRgb[2] + specAdd * 0.88 + moonSpecAdd), 0, 255);
+  return `rgb(${rr}, ${gg}, ${bb})`;
+}
+
+function getTileRoadRadius(t) {
+  if (!t || t.terrain === 'ocean') return 1.004;
+  return (t.renderRadius || 1.0) + 0.0045;
+}
+
+function getEntityRadius(t) {
+  if (!t || t.terrain === 'ocean') return 1.006;
+  return (t.renderRadius || 1.0) + 0.006;
+}
+
+// Directional recognizable vehicle & terrain helpers
+function drawCargoTruck(x, y, ang, scale, loadedColor) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(-7*scale, -4*scale, 14*scale, 8*scale);
+  ctx.fillStyle = '#E2E8F0';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1;
+  ctx.fillRect(-6.5*scale, -3.2*scale, 8.5*scale, 6.4*scale);
+  ctx.strokeRect(-6.5*scale, -3.2*scale, 8.5*scale, 6.4*scale);
+  if (loadedColor) {
+    ctx.fillStyle = loadedColor;
+    ctx.fillRect(-5.5*scale, -2.2*scale, 3.2*scale, 4.4*scale);
+    ctx.fillRect(-1.8*scale, -2.2*scale, 3.0*scale, 4.4*scale);
+  }
+  ctx.fillStyle = '#38BDF8';
+  ctx.fillRect(2.2*scale, -2.8*scale, 4.2*scale, 5.6*scale);
+  ctx.strokeRect(2.2*scale, -2.8*scale, 4.2*scale, 5.6*scale);
+  ctx.fillStyle = '#0F172A';
+  ctx.fillRect(4.3*scale, -2.0*scale, 1.4*scale, 4.0*scale);
+  ctx.restore();
+}
+
+function drawCargoShip(x, y, ang, scale, cargoColor) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+  ctx.fillStyle = '#334155';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(9*scale, 0);
+  ctx.lineTo(4*scale, 4*scale);
+  ctx.lineTo(-8*scale, 3.5*scale);
+  ctx.lineTo(-8*scale, -3.5*scale);
+  ctx.lineTo(4*scale, -4*scale);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = cargoColor || '#F59E0B';
+  ctx.fillRect(-4*scale, -2.4*scale, 6.5*scale, 4.8*scale);
+  ctx.fillStyle = '#F8FAFC';
+  ctx.fillRect(-7*scale, -2.0*scale, 2.5*scale, 4.0*scale);
+  ctx.restore();
+}
+
+function drawWorkerCrew(x, y, ang, scale, state, tick) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (state === 'building') {
+    const swing = Math.sin(tick * 0.45) * 0.5;
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 2.2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(0, 2*scale);
+    ctx.lineTo(Math.cos(swing - 0.8) * 10*scale, Math.sin(swing - 0.8) * 10*scale);
+    ctx.stroke();
+
+    [-4*scale, 4*scale].forEach((wx, idx) => {
+      const bob = Math.sin(tick * 0.6 + idx * 2) * 1.5;
+      ctx.fillStyle = '#FACC15';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(wx, 4*scale + bob, 3.2*scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  } else {
+    ctx.rotate(ang);
+    ctx.fillStyle = state === 'blocked' ? '#EF4444' : '#FACC15';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(-6*scale, -3.2*scale, 12*scale, 6.4*scale);
+    ctx.strokeRect(-6*scale, -3.2*scale, 12*scale, 6.4*scale);
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(2.8*scale, -2.2*scale, 2.2*scale, 4.4*scale);
+  }
+  ctx.restore();
+}
+
+function drawRiverBridge(x, y, ang, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+  // Stone piers
+  ctx.fillStyle = '#78716C';
+  ctx.fillRect(-8*scale, -4*scale, 3.2*scale, 8*scale);
+  ctx.fillRect(4.8*scale, -4*scale, 3.2*scale, 8*scale);
+  // Steel & timber deck
+  ctx.fillStyle = '#F1F5F9';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.1;
+  ctx.fillRect(-7*scale, -2.8*scale, 14*scale, 5.6*scale);
+  ctx.strokeRect(-7*scale, -2.8*scale, 14*scale, 5.6*scale);
+  // Bridge rails
+  ctx.fillStyle = '#D97706';
+  ctx.fillRect(-6.5*scale, -3.2*scale, 13*scale, 1.1*scale);
+  ctx.fillRect(-6.5*scale, 2.1*scale, 13*scale, 1.1*scale);
+  ctx.restore();
+}
+
+function renderPlanetFrame(now) {
+  if (!sim) return;
+  const dpr = window.devicePixelRatio || 1;
+  const { w, h, cx, cy, r } = getCanvasMetrics();
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  ctx.fillStyle = themeColors.spaceBg;
+  ctx.fillRect(0, 0, w, h);
+
+  const worldSunDir = getWorldSunDir();
+  if (!lastShadowSunDir || vDot(lastShadowSunDir, worldSunDir) < 0.999985) {
+    computeSunShadows(sim.tiles, worldSunDir);
+    lastShadowSunDir = worldSunDir;
+  }
+  const worldMoonDir = getWorldMoonDir();
+  const moonState = getMoonState(worldMoonDir, worldSunDir);
+  const camSunDir = applyCameraMat(worldSunDir);
+  const camMoonDir = applyCameraMat(worldMoonDir);
+  const halfVec = vNorm([camSunDir[0], camSunDir[1], camSunDir[2] + 1.0]);
+  const moonHalfVec = vNorm([camMoonDir[0], camMoonDir[1], camMoonDir[2] + 1.0]);
+
+  const smoothstep = (e0, e1, v) => {
+    const x = clampVal((v - e0) / (e1 - e0), 0, 1);
+    return x * x * (3 - 2 * x);
+  };
+
+  // PASS 0: Deep Space Stars (dark mode)
+  if (!themeColors.isLight) {
+    for (let i = 0; i < STARFIELD_DIRS.length; i++) {
+      const st = STARFIELD_DIRS[i];
+      const cv = applyCameraMat(st.dir);
+      if (cv[2] > 0.08) continue;
+      const sx = cx + cv[0] * r * 2.15;
+      const sy = cy - cv[1] * r * 2.15;
+      if (sx < -4 || sx > w + 4 || sy < -4 || sy > h + 4) continue;
+      const dist2 = (sx - cx) * (sx - cx) + (sy - cy) * (sy - cy);
+      if (dist2 < r * r * 0.96) continue;
+      const tw = 0.72 + 0.28 * Math.sin(now * 0.0018 + st.twinkle);
+      ctx.fillStyle = st.warm
+        ? `rgba(254, 240, 210, ${(st.alpha * tw).toFixed(2)})`
+        : `rgba(219, 234, 254, ${(st.alpha * tw).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // PASS 0A: Visible 3D Sun behind/beside the planet when camera looks toward sun hemisphere
+  const sunX = cx + camSunDir[0] * r * SUN_VISUAL_ORBIT_R;
+  const sunY = cy - camSunDir[1] * r * SUN_VISUAL_ORBIT_R;
+  const sunVis = smoothstep(0.24, -0.02, camSunDir[2]);
+  const sunDistFromCenter = Math.hypot(sunX - cx, sunY - cy);
+  if (sunVis > 0.01) {
+    const sunDiscR = clampVal(r * 0.105, 13, 34);
+    const coronaR = sunDiscR * 4.6;
+    ctx.save();
+    ctx.globalAlpha = sunVis;
+    const corona = ctx.createRadialGradient(sunX, sunY, sunDiscR * 0.45, sunX, sunY, coronaR);
+    corona.addColorStop(0, 'rgba(255, 254, 245, 1.0)');
+    corona.addColorStop(0.22, 'rgba(253, 224, 71, 0.90)');
+    corona.addColorStop(0.48, 'rgba(251, 146, 60, 0.36)');
+    corona.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = corona;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, coronaR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Solar diffraction rays
+    const drawRay = (angle, len, halfW, alpha) => {
+      ctx.save();
+      ctx.translate(sunX, sunY);
+      ctx.rotate(angle);
+      const rg = ctx.createLinearGradient(-len, 0, len, 0);
+      rg.addColorStop(0, 'rgba(253, 224, 71, 0)');
+      rg.addColorStop(0.5, `rgba(255, 251, 235, ${alpha})`);
+      rg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(-len, 0);
+      ctx.lineTo(0, -halfW);
+      ctx.lineTo(len, 0);
+      ctx.lineTo(0, halfW);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    drawRay(0, sunDiscR * 3.8, sunDiscR * 0.14, 0.34);
+    drawRay(Math.PI * 0.5, sunDiscR * 3.8, sunDiscR * 0.14, 0.34);
+    drawRay(Math.PI * 0.25, sunDiscR * 2.4, sunDiscR * 0.10, 0.24);
+    drawRay(-Math.PI * 0.25, sunDiscR * 2.4, sunDiscR * 0.10, 0.24);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunDiscR, 0, Math.PI * 2);
+    ctx.fill();
+    if (themeColors.isLight) {
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.78)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const projR = (v, radiusScale = 1.0) => {
+    const rv = applyCameraMat(v);
+    return {
+      x: cx + rv[0] * radiusScale * r,
+      y: cy - rv[1] * radiusScale * r,
+      z: rv[2] * radiusScale,
+      rz: rv[2]
+    };
+  };
+
+  function drawMoonOrbitHalf(drawFront) {
+    const ct = Math.cos(MOON_TILT);
+    const sy = Math.sin(MOON_TILT);
+    const steps = 64;
+    ctx.save();
+    ctx.strokeStyle = themeColors.isLight ? 'rgba(51, 65, 85, 0.16)' : 'rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth = 1.0;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    let drawing = false;
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const wp = [ct * Math.sin(a), sy, ct * Math.cos(a)];
+      const pt = projR(wp, MOON_ORBIT_R);
+      const inFront = pt.rz > 0;
+      if (inFront === drawFront) {
+        if (!drawing) { ctx.moveTo(pt.x, pt.y); drawing = true; }
+        else ctx.lineTo(pt.x, pt.y);
+      } else {
+        drawing = false;
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMoonBody() {
+    const mp = projR(worldMoonDir, MOON_ORBIT_R);
+    const pScale = clampVal(1 + camMoonDir[2] * 0.14, 0.82, 1.18);
+    const mRad = Math.max(11, r * MOON_VISUAL_R * pScale);
+    if (mp.x < -mRad * 2 || mp.x > w + mRad * 2 || mp.y < -mRad * 2 || mp.y > h + mRad * 2) return;
+
+    const haloAlpha = 0.08 + 0.24 * moonState.effectiveIllum;
+    const haloGrad = ctx.createRadialGradient(mp.x, mp.y, mRad * 0.65, mp.x, mp.y, mRad * 2.1);
+    haloGrad.addColorStop(0, moonState.inEclipse
+      ? `rgba(217, 119, 6, ${(haloAlpha * 0.85).toFixed(2)})`
+      : `rgba(186, 210, 255, ${haloAlpha.toFixed(2)})`);
+    haloGrad.addColorStop(1, 'rgba(186, 210, 255, 0)');
+    ctx.fillStyle = haloGrad;
+    ctx.beginPath();
+    ctx.arc(mp.x, mp.y, mRad * 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    const moonSprite = getMoonSpriteCanvas(worldSunDir, moonState.eclipseFactor);
+    if (moonSprite) {
+      ctx.drawImage(moonSprite, mp.x - mRad, mp.y - mRad, mRad * 2, mRad * 2);
+    }
+
+    ctx.beginPath();
+    ctx.arc(mp.x, mp.y, mRad, 0, Math.PI * 2);
+    ctx.strokeStyle = themeColors.isLight ? 'rgba(30, 41, 59, 0.32)' : 'rgba(203, 213, 225, 0.24)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+  }
+
+  // PASS 0B: Back half of moon orbit & far-side Moon (planet naturally eclipses it when overlapping)
+  drawMoonOrbitHalf(false);
+  if (camMoonDir[2] <= 0) drawMoonBody();
+
+  const haloX = cx + camSunDir[0] * r * 0.14;
+  const haloY = cy - camSunDir[1] * r * 0.14;
+  const grad = ctx.createRadialGradient(haloX, haloY, r * 0.86, haloX, haloY, r * 1.24);
+  grad.addColorStop(0, themeColors.spaceHalo);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(haloX, haloY, r * 1.24, 0, Math.PI * 2);
+  ctx.fill();
+
+  const SNOW_LINE = 0.106;
+
+  function computeSurfaceLighting(worldPos, worldN, camN, castShadow, matKey) {
+    const sunDot = vDot(worldPos, worldSunDir);
+    const dayFactor = smoothstep(-0.18, 0.24, sunDot);
+    const nDotS = Math.max(0, vDot(worldN, worldSunDir));
+    const mat = MATERIAL_PROPS[matKey] || MATERIAL_PROPS.land;
+    const direct = nDotS * dayFactor * (1.0 - castShadow * 0.72);
+    const twilight = clampVal(1 - Math.abs(sunDot - 0.04) / 0.26, 0, 1) * (1 - castShadow * 0.65) * Math.max(0.25, nDotS);
+
+    const nightAmb = themeColors.isLight ? [0.35, 0.39, 0.50] : [0.22, 0.27, 0.40];
+    const dayAmb = themeColors.isLight ? [0.46, 0.50, 0.57] : [0.35, 0.39, 0.48];
+    const ambR = nightAmb[0] + (dayAmb[0] - nightAmb[0]) * dayFactor;
+    const ambG = nightAmb[1] + (dayAmb[1] - nightAmb[1]) * dayFactor;
+    const ambB = nightAmb[2] + (dayAmb[2] - nightAmb[2]) * dayFactor;
+
+    const contrastMul = 0.65 + 0.35 * mat.slopeContrast;
+
+    // Reflected moonlight (proportional to moon phase illuminated toward planet)
+    const moonDot = vDot(worldPos, worldMoonDir);
+    const moonVis = smoothstep(-0.14, 0.22, moonDot);
+    const nDotM = Math.max(0, vDot(worldN, worldMoonDir));
+    const moonDiff = nDotM * moonVis * moonState.effectiveIllum * contrastMul;
+
+    const rL = ambR + 0.86 * direct * contrastMul + 0.34 * twilight + 0.20 * moonDiff;
+    const gL = ambG + 0.82 * direct * contrastMul + 0.14 * twilight + 0.25 * moonDiff;
+    const bL = ambB + 0.73 * direct * contrastMul + 0.02 * twilight + 0.36 * moonDiff;
+
+    const specDot = Math.max(0, vDot(camN, halfVec));
+    const specAdd = Math.pow(specDot, mat.shininess) * mat.spec * dayFactor * (1 - castShadow * 0.85) * 255;
+
+    const moonSpecDot = Math.max(0, vDot(camN, moonHalfVec));
+    const moonSpecAdd = Math.pow(moonSpecDot, Math.max(12, mat.shininess * 0.85)) * mat.spec * 0.44 * moonVis * moonState.effectiveIllum * 255;
+    return { lightRgb: [rL, gL, bL], specAdd, moonSpecAdd };
+  }
+
+  function getSunShadowOffset2D(t, pBase, radius, lengthScale) {
+    if ((t.sunDot || 0) <= 0.02 || (t.castShadow || 0) >= 0.75) return null;
+    const dotNS = vDot(t.center, worldSunDir);
+    const tx = -(worldSunDir[0] - t.center[0] * dotNS);
+    const ty = -(worldSunDir[1] - t.center[1] * dotNS);
+    const tz = -(worldSunDir[2] - t.center[2] * dotNS);
+    const tl = Math.hypot(tx, ty, tz);
+    if (tl < 1e-4) return null;
+    const sunElev = clampVal(dotNS, 0.04, 0.95);
+    const lenScale = lengthScale * clampVal(0.45 / Math.max(0.18, sunElev), 0.5, 1.85);
+    const tipDir = vNorm([
+      t.center[0] + (tx / tl) * lenScale,
+      t.center[1] + (ty / tl) * lenScale,
+      t.center[2] + (tz / tl) * lenScale
+    ]);
+    const pTip = projR(tipDir, radius);
+    return { dx: pTip.x - pBase.x, dy: pTip.y - pBase.y };
+  }
+
+  function resolveTileTint(t) {
+    if (sim.overlay === 'standard' && t.owner !== null && t.terrain !== 'ocean') {
+      return {
+        tint: COUNTRIES[t.owner].color,
+        tintMix: t.terrain === 'mountain' ? 0.22 : 0.34
+      };
+    }
+    if (sim.overlay === 'resources' && t.resource) {
+      return { tint: RESOURCES[t.resource].color, tintMix: 0.76 };
+    }
+    if (sim.overlay === 'safety' && t.terrain !== 'ocean') {
+      const tint = t.safety >= 0.75 ? '#16A34A' : t.safety >= 0.48 ? '#F59E0B' : '#EF4444';
+      return { tint, tintMix: 0.68 };
+    }
+    return { tint: null, tintMix: 0 };
+  }
+
+  function getContinuousHeightColor(t, hVal) {
+    if (sim.overlay === 'relief') {
+      if (hVal < 0.024) return lerpRgb(themeColors.reliefValley, themeColors.reliefLand, clampVal(hVal / 0.024, 0, 1));
+      if (hVal < 0.064) return lerpRgb(themeColors.reliefLand, themeColors.reliefHills, clampVal((hVal - 0.024) / (0.064 - 0.024), 0, 1));
+      return lerpRgb(themeColors.reliefHills, themeColors.reliefMtn, clampVal((hVal - 0.064) / (SNOW_LINE - 0.064), 0, 1));
+    }
+    const lowCol = themeColors.valleyBase;
+    const midCol = t.terrain === 'forest'
+      ? themeColors.forestBase
+      : (t.terrain === 'valley' ? lerpRgb(themeColors.valleyBase, themeColors.landBase, 0.55) : themeColors.landBase);
+    if (hVal < 0.024) return lerpRgb(lowCol, midCol, clampVal(hVal / 0.024, 0, 1));
+    if (hVal < 0.064) return lerpRgb(midCol, themeColors.hillsBase, clampVal((hVal - 0.024) / (0.064 - 0.024), 0, 1));
+    return lerpRgb(themeColors.hillsBase, themeColors.mountainBase, clampVal((hVal - 0.064) / (SNOW_LINE - 0.064), 0, 1));
+  }
+
+  function clipTriAtHeight(verts, threshold, keepAbove) {
+    const out = [];
+    for (let i = 0; i < verts.length; i++) {
+      const cur = verts[i];
+      const prev = verts[(i + verts.length - 1) % verts.length];
+      const curIn = keepAbove ? (cur.h >= threshold) : (cur.h <= threshold);
+      const prevIn = keepAbove ? (prev.h >= threshold) : (prev.h <= threshold);
+      if (curIn !== prevIn) {
+        const denom = cur.h - prev.h;
+        const alpha = Math.abs(denom) > 1e-7 ? clampVal((threshold - prev.h) / denom, 0, 1) : 0.5;
+        out.push({
+          x: prev.x + (cur.x - prev.x) * alpha,
+          y: prev.y + (cur.y - prev.y) * alpha,
+          h: threshold
+        });
+      }
+      if (curIn) {
+        out.push({ x: cur.x, y: cur.y, h: cur.h });
+      }
+    }
+    return out;
+  }
+
+  function drawFilledSeamlessPoly(pts, fillCol) {
+    if (pts.length < 3) return;
+    ctx.beginPath();
+    for (let k = 0; k < pts.length; k++) {
+      if (k === 0) ctx.moveTo(pts[k].x, pts[k].y);
+      else ctx.lineTo(pts[k].x, pts[k].y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fillCol;
+    ctx.fill();
+    ctx.strokeStyle = fillCol;
+    ctx.lineWidth = 0.75;
+    ctx.stroke();
+  }
+
+  const matBatches = { valley: [], land: [], forest: [], hills: [], mountain: [], snow: [] };
+
+  function drawContinuousTerrainTriangle(tri, collectBatch) {
+    const { tint, tintMix } = tri.tintInfo;
+    let dryVerts = [tri.v0, tri.v1, tri.v2];
+    const rockMatKey = (tri.t.terrain === 'ocean' || !matBatches[tri.t.terrain]) ? 'land' : tri.t.terrain;
+    const sh = tri.t.castShadow || 0;
+
+    // High-tide coastal surge flooding low shoreline triangles
+    const tideLevel = tri.rawSeaH || 0;
+    if (tideLevel > 0.0012 && dryVerts.some(v => v.h < tideLevel)) {
+      const floodPoly = clipTriAtHeight(dryVerts, tideLevel, false);
+      if (floodPoly.length >= 3) {
+        const litOcean = computeSurfaceLighting(tri.t.center, tri.t.center, tri.camN, sh, 'ocean');
+        const surfRgb = lerpRgb(themeColors.oceanShallow, [42, 134, 178], 0.35);
+        drawFilledSeamlessPoly(floodPoly, shadeMaterialRgb(surfRgb, litOcean.lightRgb, litOcean.specAdd, tint, tintMix * 0.15, litOcean.moonSpecAdd));
+      }
+      dryVerts = clipTriAtHeight(dryVerts, tideLevel, true);
+      if (dryVerts.length < 3) return;
+    }
+
+    const getRockCol = (avgH) => {
+      let baseRgb = getContinuousHeightColor(tri.t, avgH);
+      if (tri.tideFactor < -0.15 && avgH < 0.012) {
+        const sandMix = clampVal((-tri.tideFactor - 0.15) / 0.35, 0, 1) * (1 - avgH / 0.012) * 0.52;
+        baseRgb = lerpRgb(baseRgb, [178, 164, 128], sandMix);
+      }
+      const rockMix = (sim.overlay === 'standard' && avgH > 0.064) ? tintMix * 0.60 : tintMix;
+      const lit = computeSurfaceLighting(tri.t.center, tri.worldN, tri.camN, sh, rockMatKey);
+      return shadeMaterialRgb(baseRgb, lit.lightRgb, lit.specAdd, tint, rockMix, lit.moonSpecAdd);
+    };
+
+    const getSnowCol = () => {
+      const snowMix = (sim.overlay === 'resources' || sim.overlay === 'safety') ? tintMix * 0.38 : tintMix * 0.10;
+      const lit = computeSurfaceLighting(tri.t.center, tri.worldN, tri.camN, sh, 'snow');
+      return shadeMaterialRgb([245, 249, 255], lit.lightRgb, lit.specAdd, tint, snowMix, lit.moonSpecAdd);
+    };
+
+    let anyAbove = false, allAbove = true;
+    for (let k = 0; k < dryVerts.length; k++) {
+      if (dryVerts[k].h >= SNOW_LINE) anyAbove = true;
+      else allAbove = false;
+    }
+
+    if (!anyAbove) {
+      let hSum = 0;
+      for (let k = 0; k < dryVerts.length; k++) hSum += dryVerts[k].h;
+      const avgH = hSum / dryVerts.length;
+      drawFilledSeamlessPoly(dryVerts, getRockCol(avgH));
+      if (collectBatch) matBatches[rockMatKey].push(dryVerts);
+    } else if (allAbove) {
+      drawFilledSeamlessPoly(dryVerts, getSnowCol());
+      if (collectBatch) matBatches.snow.push(dryVerts);
+    } else {
+      const rockPoly = clipTriAtHeight(dryVerts, SNOW_LINE, false);
+      if (rockPoly.length >= 3) {
+        const avgRockH = rockPoly.reduce((s, p) => s + p.h, 0) / rockPoly.length;
+        drawFilledSeamlessPoly(rockPoly, getRockCol(avgRockH));
+        if (collectBatch) matBatches[rockMatKey].push(rockPoly);
+      }
+      const snowPoly = clipTriAtHeight(dryVerts, SNOW_LINE, true);
+      if (snowPoly.length >= 3) {
+        drawFilledSeamlessPoly(snowPoly, getSnowCol());
+        if (collectBatch) matBatches.snow.push(snowPoly);
+      }
+    }
+  }
+
+  const oceanTiles = [];
+  const frontLandTiles = [];
+  const behindLimbTris = [];
+  const frontTris = [];
+
+  for (const t of sim.tiles) {
+    const rc = applyCameraMat(t.center);
+    if (t.terrain === 'ocean') {
+      if (rc[2] > -0.18) oceanTiles.push({ t, rc });
+      continue;
+    }
+
+    if (rc[2] <= -0.24) continue;
+
+    const nCorners = t.corners.length;
+    const pC = projR(t.center, t.renderRadius);
+    const C3 = [t.center[0] * t.renderRadius, t.center[1] * t.renderRadius, t.center[2] * t.renderRadius];
+    const pCorners = new Array(nCorners);
+    const pts3D = new Array(nCorners);
+    for (let i = 0; i < nCorners; i++) {
+      const rad = t.cornerRadii[i];
+      const c = t.corners[i];
+      pCorners[i] = projR(c, rad);
+      pts3D[i] = [c[0] * rad, c[1] * rad, c[2] * rad];
+    }
+
+    const tintInfo = resolveTileTint(t);
+    const tileTide = (t.isCoastal || t.surfaceHeight < 0.018)
+      ? computeTideAtDir(t.center, worldMoonDir, worldSunDir)
+      : null;
+    const rawSeaH = tileTide ? tileTide.seaRadiusDelta : 0;
+    const tideFactor = tileTide ? tileTide.tideFactor : 0;
+
+    for (let i = 0; i < nCorners; i++) {
+      const next = (i + 1) % nCorners;
+      const A3 = pts3D[i];
+      const B3 = pts3D[next];
+      let faceN = vCross(vSub(A3, C3), vSub(B3, C3));
+      if (vDot(faceN, t.center) < 0) faceN = [-faceN[0], -faceN[1], -faceN[2]];
+      faceN = vNorm(faceN);
+      faceN = vNorm(vLerp(faceN, t.center, 0.22));
+      const camN = applyCameraMat(faceN);
+      if (camN[2] < -0.16) continue;
+
+      const cz = (pC.z + pCorners[i].z + pCorners[next].z) / 3;
+      const tri = {
+        t, worldN: faceN, camN, cz, tintInfo, rawSeaH, tideFactor,
+        v0: { x: pC.x, y: pC.y, h: t.surfaceHeight },
+        v1: { x: pCorners[i].x, y: pCorners[i].y, h: t.cornerHeights[i] },
+        v2: { x: pCorners[next].x, y: pCorners[next].y, h: t.cornerHeights[next] }
+      };
+
+      if (cz <= 0) {
+        if (t.surfaceHeight > 0.004 || t.cornerHeights[i] > 0.004 || t.cornerHeights[next] > 0.004) {
+          behindLimbTris.push(tri);
+        }
+      } else {
+        frontTris.push(tri);
+      }
+    }
+
+    if (rc[2] > -0.02) {
+      frontLandTiles.push({ t, rc, pCorners });
+    }
+  }
+
+  behindLimbTris.sort((a, b) => a.cz - b.cz);
+  oceanTiles.sort((a, b) => a.rc[2] - b.rc[2]);
+  frontTris.sort((a, b) => a.cz - b.cz);
+  frontLandTiles.sort((a, b) => a.rc[2] - b.rc[2]);
+
+  lastProjectedTiles = [];
+  function pushProjectedPoly(id, pts) {
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (let k = 0; k < pts.length; k++) {
+      const px = pts[k].x, py = pts[k].y;
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+    lastProjectedTiles.push({ id, pts, minX, maxX, minY, maxY });
+  }
+
+  // PASS 1: Limb horizon continuous terrain protruding past the ocean sphere silhouette
+  for (const tri of behindLimbTris) {
+    drawContinuousTerrainTriangle(tri, false);
+  }
+
+  // PASS 2: Smooth 72-point Tidal Ocean Silhouette, Ocean Tiles, Texture & Sea Lanes
+  const tidalLimbPts = [];
+  for (let k = 0; k < 72; k++) {
+    const a = (k / 72) * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const wLimb = applyInvCameraMat([ca, sa, 0]);
+    const tdLimb = computeTideAtDir(wLimb, worldMoonDir, worldSunDir).seaRadiusDelta;
+    const rr = r * (1.0 + tdLimb);
+    tidalLimbPts.push({ x: cx + ca * rr, y: cy - sa * rr });
+  }
+  const traceTidalLimb = () => {
+    ctx.beginPath();
+    ctx.moveTo(tidalLimbPts[0].x, tidalLimbPts[0].y);
+    for (let k = 1; k < tidalLimbPts.length; k++) ctx.lineTo(tidalLimbPts[k].x, tidalLimbPts[k].y);
+    ctx.closePath();
+  };
+
+  ctx.save();
+  traceTidalLimb();
+  ctx.clip();
+
+  traceTidalLimb();
+  ctx.fillStyle = shadeRgb(themeColors.oceanDeep, 0.72);
+  ctx.fill();
+
+  const oceanGridPts = [];
+  const oceanHighlightPolys = [];
+  const oceanWaveClipPolys = [];
+  for (const { t, rc } of oceanTiles) {
+    const lit = computeSurfaceLighting(t.center, t.center, rc, t.castShadow || 0, 'ocean');
+    const tideC = computeTideAtDir(t.center, worldMoonDir, worldSunDir);
+    let baseRgb = lerpRgb(themeColors.oceanShallow, themeColors.oceanDeep, t.oceanDepth);
+    if (tideC.tideFactor < -0.10 && t.oceanDepth < 0.45) {
+      const ebbMix = clampVal((-tideC.tideFactor - 0.10) / 0.40, 0, 1) * (1 - t.oceanDepth / 0.45) * 0.42;
+      baseRgb = lerpRgb(baseRgb, [62, 158, 174], ebbMix);
+    } else if (tideC.tideFactor > 0.25) {
+      const floodMix = clampVal((tideC.tideFactor - 0.25) / 0.75, 0, 1) * 0.16;
+      baseRgb = lerpRgb(baseRgb, themeColors.oceanDeep, floodMix);
+    }
+    const { tint, tintMix } = resolveTileTint(t);
+    const pts = t.corners.map(c => {
+      const tc = computeTideAtDir(c, worldMoonDir, worldSunDir);
+      return projR(c, 1.0 + tc.seaRadiusDelta);
+    });
+    if (rc[2] > 0.02) pushProjectedPoly(t.id, pts);
+    oceanWaveClipPolys.push(pts);
+
+    const oceanCol = shadeMaterialRgb(baseRgb, lit.lightRgb, lit.specAdd, tint, tintMix, lit.moonSpecAdd);
+    ctx.beginPath();
+    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.fillStyle = oceanCol;
+    ctx.fill();
+    ctx.strokeStyle = oceanCol;
+    ctx.lineWidth = 0.65;
+    ctx.stroke();
+
+    if (camZoom > 1.75) {
+      oceanGridPts.push({ t, pts });
+    }
+    if (sim.selectedTileId === t.id || sim.hoveredTileId === t.id) {
+      oceanHighlightPolys.push({ id: t.id, pts });
+    }
+  }
+
+  if (TERRAIN_PATTERNS && TERRAIN_PATTERNS.ocean && oceanWaveClipPolys.length > 0) {
+    const pat = TERRAIN_PATTERNS.ocean;
+    const oScale = Math.max(0.45, camZoom * 0.56);
+    const waveDriftX = (now * 0.014) % 128;
+    const waveDriftY = Math.sin(now * 0.0006) * 14;
+    if (pat.setTransform && typeof DOMMatrix !== 'undefined') {
+      pat.setTransform(
+        new DOMMatrix()
+          .translate(cx + (texPanX + waveDriftX) * oScale, cy + (texPanY + waveDriftY) * oScale)
+          .scale(oScale, oScale)
+      );
+    }
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < oceanWaveClipPolys.length; i++) {
+      const pts = oceanWaveClipPolys[i];
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+      ctx.closePath();
+    }
+    ctx.clip();
+    ctx.globalAlpha = themeColors.isLight ? 0.55 : 0.65;
+    ctx.fillStyle = pat;
+    ctx.fillRect(cx - r * 1.03, cy - r * 1.03, r * 2.06, r * 2.06);
+    ctx.restore();
+  }
+
+  if (oceanGridPts.length > 0) {
+    ctx.beginPath();
+    for (const { t, pts } of oceanGridPts) {
+      const nc = pts.length;
+      for (let i = 0; i < nc; i++) {
+        const nId = t.edgeNeighbors[i];
+        if (nId !== null && nId < t.id && sim.tiles[nId].terrain === 'ocean') continue;
+        const next = (i + 1) % nc;
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[next].x, pts[next].y);
+      }
+    }
+    ctx.strokeStyle = themeColors.isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  for (const h of oceanHighlightPolys) {
+    ctx.beginPath();
+    h.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.strokeStyle = sim.selectedTileId === h.id ? '#FFFFFF' : 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = sim.selectedTileId === h.id ? 2.4 : 1.6;
+    ctx.stroke();
+  }
+
+  // Sea lanes following contiguous ocean paths between completed Ports (never crossing land)
+  ensureSeaLanes();
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.lineDashOffset = -(now * 0.02);
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.60)';
+  ctx.lineWidth = Math.max(1.3, 1.7 * Math.min(1.25, camZoom * 0.78));
+  for (const lane of sim.seaLaneList) {
+    if (!lane || lane.length < 2) continue;
+    ctx.beginPath();
+    let started = false;
+    for (let k = 0; k < lane.length - 1; k++) {
+      const ta = sim.tiles[lane[k]];
+      const tb = sim.tiles[lane[k + 1]];
+      const rA = k === 0 ? Math.max(1.004, (ta.renderRadius || 1.0) + 0.004) : null;
+      const rB = (k + 1 === lane.length - 1) ? Math.max(1.004, (tb.renderRadius || 1.0) + 0.004) : null;
+      const subSteps = 2;
+      const sStart = k === 0 ? 0 : 1;
+      for (let s = sStart; s <= subSteps; s++) {
+        const u = s / subSteps;
+        const ptDir = vNorm(vLerp(ta.center, tb.center, u));
+        const seaD = computeTideAtDir(ptDir, worldMoonDir, worldSunDir).seaRadiusDelta;
+        let rad = 1.004 + seaD;
+        if (rA !== null && u < 1) rad = rA * (1 - u) + (1.004 + seaD) * u;
+        else if (rB !== null && u > 0) rad = (1.004 + seaD) * (1 - u) + rB * u;
+        const pt = projR(ptDir, rad);
+        if (pt.rz > 0.02) {
+          if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+          else ctx.lineTo(pt.x, pt.y);
+        } else {
+          started = false;
+        }
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore(); // end sphere clip
+
+  // Atmospheric rim line following smooth tidal sea ellipsoid
+  traceTidalLimb();
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.30)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  const zoomScale = Math.min(1.45, Math.max(0.75, camZoom * 0.80));
+  const tileScale = Math.sqrt(492 / Math.max(1, sim.tiles.length));
+  const geoScale = 0.38 + 0.62 * tileScale;
+  const iconScale = 0.54 + 0.46 * tileScale;
+
+  // PASS 3A: Continuous Shared-Vertex Terrain Mesh (sorted back-to-front)
+  for (const tri of frontTris) {
+    drawContinuousTerrainTriangle(tri, true);
+  }
+
+  // 6-Batch Procedural Material Texture Overlays across Valley, Land, Forest, Hills, Mountain Rock & Snow
+  if (TERRAIN_PATTERNS) {
+    const pScale = Math.max(0.45, camZoom * 0.58);
+    const texMat = typeof DOMMatrix !== 'undefined'
+      ? new DOMMatrix().translate(cx + texPanX * pScale, cy + texPanY * pScale).scale(pScale, pScale)
+      : null;
+    ctx.save();
+    ctx.globalAlpha = (sim.overlay === 'resources' || sim.overlay === 'safety') ? 0.36 : 0.72;
+    for (const key of ['valley', 'land', 'forest', 'hills', 'mountain', 'snow']) {
+      const polys = matBatches[key];
+      const pat = TERRAIN_PATTERNS[key];
+      if (!polys || polys.length === 0 || !pat) continue;
+      if (pat.setTransform && texMat) pat.setTransform(texMat);
+      ctx.beginPath();
+      for (let i = 0; i < polys.length; i++) {
+        const pts = polys[i];
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+        ctx.closePath();
+      }
+      ctx.fillStyle = pat;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // PASS 3B: Single-Batched Zoom-Adaptive Land Hex/Pent Grid
+  const gridAlpha = clampVal((camZoom - 1.0) * 0.055, 0.025, 0.15);
+  const landGridCol = themeColors.isLight
+    ? `rgba(15, 23, 42, ${gridAlpha.toFixed(3)})`
+    : `rgba(255, 255, 255, ${gridAlpha.toFixed(3)})`;
+  ctx.beginPath();
+  for (const { t, pCorners } of frontLandTiles) {
+    pushProjectedPoly(t.id, pCorners);
+    const nCorners = t.corners.length;
+    for (let i = 0; i < nCorners; i++) {
+      const next = (i + 1) % nCorners;
+      const nId = t.edgeNeighbors[i];
+      if (nId !== null && nId < t.id && sim.tiles[nId].terrain !== 'ocean' && applyCameraMat(sim.tiles[nId].center)[2] > -0.02) {
+        continue;
+      }
+      ctx.moveTo(pCorners[i].x, pCorners[i].y);
+      ctx.lineTo(pCorners[next].x, pCorners[next].y);
+    }
+  }
+  ctx.strokeStyle = landGridCol;
+  ctx.lineWidth = camZoom > 2.2 ? 0.65 : 0.45;
+  ctx.stroke();
+
+  // PASS 3C: Draped Rivers, Forest Pines, Borders, Physical Roads & Bridges
+  for (const { t, rc } of frontLandTiles) {
+    const nCorners = t.corners.length;
+
+    // 3D. Flowing River Segment draped over continuous terrain
+    if (t.hasRiver && t.riverNext !== null && rc[2] > -0.01) {
+      const nextTile = sim.tiles[t.riverNext];
+      const nextR = nextTile.terrain === 'ocean' ? 1.0 : nextTile.renderRadius;
+      const outR = (t.edgeMidRadii[t.riverNext] ?? ((t.renderRadius + nextR) * 0.5)) + 0.0025;
+      const midOut3D = vNorm(vLerp(t.center, nextTile.center, 0.5));
+      const pOut = projR(midOut3D, outR);
+      const pCenter = projR(t.center, t.renderRadius + 0.0025);
+
+      const flowW = (1.5 + t.riverFlow * 0.78) * zoomScale * geoScale;
+      const bankW = flowW + 1.5 * zoomScale * geoScale;
+
+      if (nextTile.terrain === 'ocean') {
+        ctx.fillStyle = themeColors.isLight ? 'rgba(14, 165, 233, 0.35)' : 'rgba(56, 189, 248, 0.30)';
+        ctx.beginPath();
+        ctx.arc(pOut.x, pOut.y, flowW * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const drawRiverCurve = (strokeColor, width, dashPattern) => {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = width;
+        if (dashPattern) {
+          ctx.setLineDash(dashPattern);
+          ctx.lineDashOffset = -(now * 0.025);
+        }
+        if (t.riverInflows.length === 0) {
+          ctx.beginPath();
+          ctx.moveTo(pCenter.x, pCenter.y);
+          ctx.lineTo(pOut.x, pOut.y);
+          ctx.stroke();
+        } else {
+          for (const inId of t.riverInflows) {
+            const prevTile = sim.tiles[inId];
+            const inR = (t.edgeMidRadii[inId] ?? ((prevTile.renderRadius + t.renderRadius) * 0.5)) + 0.0025;
+            const pIn = projR(vNorm(vLerp(prevTile.center, t.center, 0.5)), inR);
+            ctx.beginPath();
+            ctx.moveTo(pIn.x, pIn.y);
+            ctx.quadraticCurveTo(pCenter.x, pCenter.y, pOut.x, pOut.y);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      };
+
+      drawRiverCurve(themeColors.riverBank, bankW, null);
+      drawRiverCurve(themeColors.riverWater, flowW, null);
+      drawRiverCurve('rgba(224, 242, 254, 0.65)', Math.max(0.85, flowW * 0.40), [4, 7]);
+      if (t.riverInflows.length === 0) {
+        ctx.fillStyle = themeColors.riverWater;
+        ctx.beginPath();
+        ctx.arc(pCenter.x, pCenter.y, Math.max(1.5, flowW * 0.72), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3E. Stylized 3D Forest Pines anchored to continuous hillside radius
+    if (t.terrain === 'forest' && t.pines && !t.city && !t.mine && !t.port && !t.outpost && !t.hasRiver && rc[2] > 0.06) {
+      const pineScale = Math.min(1.2, zoomScale * geoScale * (0.65 + 0.35 * rc[2]));
+      const pineLit = 0.40 + 0.60 * smoothstep(-0.18, 0.28, t.sunDot || 0) * (1 - (t.castShadow || 0) * 0.55);
+      const pineLightCol = shadeMaterialRgb(themeColors.isLight ? [21, 128, 61] : [22, 163, 74], [pineLit, pineLit, Math.min(1.0, pineLit + 0.04)], 0);
+      const pineDarkCol = shadeMaterialRgb(themeColors.isLight ? [20, 83, 45] : [21, 128, 61], [pineLit, pineLit, Math.min(1.0, pineLit + 0.04)], 0);
+      for (const pine of t.pines) {
+        const pineR = pine.radius ?? t.renderRadius;
+        const pb = projR(pine.dir, pineR + 0.001);
+        const pt = projR(pine.dir, pineR + 0.020 * geoScale * pine.size);
+        let dx = pt.x - pb.x, dy = pt.y - pb.y;
+        const dist = Math.hypot(dx, dy);
+        let nx = 0, ny = -1;
+        if (dist > 0.4) {
+          nx = dx / dist; ny = dy / dist;
+        }
+        const tipX = dist > 2.2 ? pt.x : pb.x;
+        const tipY = dist > 2.2 ? pt.y - 2.0 * pineScale : pb.y - 4.8 * pine.size * pineScale;
+        const px = -ny * 2.4 * pine.size * pineScale;
+        const py = nx * 2.4 * pine.size * pineScale;
+
+        const sh = getSunShadowOffset2D(t, pb, pineR + 0.001, 0.026 * geoScale * pine.size);
+        if (sh) {
+          ctx.beginPath();
+          ctx.moveTo(pb.x + px * 0.75, pb.y + py * 0.75);
+          ctx.lineTo(pb.x + sh.dx, pb.y + sh.dy);
+          ctx.lineTo(pb.x - px * 0.75, pb.y - py * 0.75);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(6, 12, 24, 0.32)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(pb.x + px, pb.y + py);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.closePath();
+        ctx.fillStyle = pineLightCol;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(pb.x - px, pb.y - py);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.closePath();
+        ctx.fillStyle = pineDarkCol;
+        ctx.fill();
+      }
+    }
+
+    // 3F. Country Borders following exact continuous corner radii
+    if (t.owner !== null) {
+      ctx.strokeStyle = COUNTRIES[t.owner].tint;
+      ctx.lineWidth = Math.max(1.3, 2.0 * iconScale);
+      for (let i = 0; i < nCorners; i++) {
+        const nId = t.edgeNeighbors[i];
+        if (nId === null) continue;
+        const nb = sim.tiles[nId];
+        if (nb.owner !== t.owner) {
+          const next = (i + 1) % nCorners;
+          const p0 = projR(t.corners[i], t.cornerRadii[i] + 0.0025);
+          const p1 = projR(t.corners[next], t.cornerRadii[next] + 0.0025);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 3G. Finished Physical Roads & 3D River Bridges (terrain-hugging half-segments)
+    if ((t.road || t.city || t.port) && rc[2] > 0.01) {
+      const r0 = t.renderRadius + 0.0045;
+      const p0 = projR(t.center, r0);
+      ctx.lineCap = 'round';
+      for (const nId of t.neighbors) {
+        const nb = sim.tiles[nId];
+        if (!nb.road && !nb.city && !nb.port) continue;
+        const rMid = (t.edgeMidRadii[nId] ?? ((t.renderRadius + nb.renderRadius) * 0.5)) + 0.0045;
+        const pMid = projR(vNorm(vLerp(t.center, nb.center, 0.5)), rMid);
+
+        ctx.strokeStyle = themeColors.roadEdge;
+        ctx.lineWidth = 4.6 * zoomScale * geoScale;
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(pMid.x, pMid.y); ctx.stroke();
+
+        ctx.strokeStyle = themeColors.roadColor;
+        ctx.lineWidth = 2.1 * zoomScale * geoScale;
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(pMid.x, pMid.y); ctx.stroke();
+      }
+
+      if (t.hasRiver && t.road) {
+        let ang = 0;
+        if (t.riverNext !== null) {
+          const pNext = projR(sim.tiles[t.riverNext].center, t.renderRadius + 0.0045);
+          ang = Math.atan2(pNext.y - p0.y, pNext.x - p0.x) + Math.PI / 2;
+        }
+        drawRiverBridge(p0.x, p0.y, ang, Math.min(1.2, Math.max(0.55, camZoom * 0.72 * iconScale)));
+      }
+    }
+  }
+
+  // Hover / Selected Tile Border Highlights hugging continuous corner elevations
+  for (const hId of [sim.hoveredTileId, sim.selectedTileId]) {
+    if (hId === null) continue;
+    const t = sim.tiles[hId];
+    if (!t || t.terrain === 'ocean') continue;
+    const rc = applyCameraMat(t.center);
+    if (rc[2] < -0.02) continue;
+    const pts = t.corners.map((c, idx) => projR(c, t.cornerRadii[idx] + 0.004));
+    ctx.beginPath();
+    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.strokeStyle = hId === sim.selectedTileId ? '#FFFFFF' : 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = hId === sim.selectedTileId ? 2.5 : 1.7;
+    ctx.stroke();
+  }
+
+  // PASS 4: Planned Sites, Road Hover Preview, Structures, & Live Moving Units
+  for (const site of sim.sites) {
+    const t = sim.tiles[site.tileId];
+    const p = projR(t.center, getEntityRadius(t));
+    if (p.rz < 0.02) continue;
+    const sc = (0.65 + 0.35 * p.rz) * Math.min(1.35, camZoom * 0.8 * iconScale);
+
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = site.status === 'blocked_raider' ? '#EF4444' : '#F59E0B';
+    ctx.lineWidth = Math.max(1.3, 2 * iconScale);
+    ctx.beginPath();
+    t.corners.forEach((c, idx) => {
+      const cp = projR(c, t.cornerRadii[idx] + 0.004);
+      if (idx === 0) ctx.moveTo(cp.x, cp.y);
+      else ctx.lineTo(cp.x, cp.y);
+    });
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 10 * sc, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+    ctx.lineWidth = Math.max(2, 3 * iconScale);
+    ctx.stroke();
+
+    if (site.progress > 0) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 10 * sc, -Math.PI / 2, -Math.PI / 2 + (site.progress / 100) * Math.PI * 2);
+      ctx.strokeStyle = '#22C55E';
+      ctx.lineWidth = Math.max(2, 3 * iconScale);
+      ctx.stroke();
+    }
+  }
+
+  if (sim.activeTool === 'road' && sim.previewPath && sim.previewPath.length > 0) {
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#FBBF24';
+    ctx.lineWidth = Math.max(1.6, 2.6 * iconScale);
+    const dotR = 5.5 * Math.max(0.68, iconScale);
+    for (const id of sim.previewPath) {
+      const ptObj = sim.tiles[id];
+      const pCur = projR(ptObj.center, getEntityRadius(ptObj));
+      if (pCur.rz < 0.02) continue;
+      ctx.beginPath();
+      ctx.arc(pCur.x, pCur.y, dotR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Structures
+  for (const { t, rc } of frontLandTiles) {
+    if (rc[2] < 0.04) continue;
+    const p = projR(t.center, getEntityRadius(t));
+    const scale = (0.62 + 0.38 * rc[2]) * Math.min(1.35, Math.max(0.62, camZoom * 0.78) * iconScale);
+
+    if (t.city || t.port || t.mine || t.outpost) {
+      const shLen = t.city ? 0.036 : t.port ? 0.026 : 0.024;
+      const shRad = (t.city ? 5.2 : 3.8) * scale;
+      const sh = getSunShadowOffset2D(t, p, getEntityRadius(t), shLen * Math.min(1.5, geoScale));
+      if (sh) {
+        const ang = Math.atan2(sh.dy, sh.dx);
+        const len = Math.max(shRad * 1.4, Math.hypot(sh.dx, sh.dy));
+        ctx.save();
+        ctx.translate(p.x + sh.dx * 0.42, p.y + sh.dy * 0.42);
+        ctx.rotate(ang);
+        ctx.fillStyle = 'rgba(6, 12, 24, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, len * 0.65, shRad * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if ((t.sunDot || 0) < 0.08 && (t.city || t.port || t.mine)) {
+        const nightStrength = clampVal((0.08 - (t.sunDot || 0)) / 0.24, 0, 1);
+        const gRad = (t.city ? 18 : 12) * scale;
+        const nGrad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, gRad);
+        nGrad.addColorStop(0, `rgba(253, 224, 71, ${(0.55 * nightStrength).toFixed(2)})`);
+        nGrad.addColorStop(0.5, `rgba(245, 158, 11, ${(0.24 * nightStrength).toFixed(2)})`);
+        nGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = nGrad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, gRad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (t.outpost) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 24 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    if (t.resource) {
+      const res = RESOURCES[t.resource];
+      ctx.beginPath();
+      ctx.arc(p.x - (t.city ? 8*scale : 0), p.y + (t.mine ? 6*scale : 0), 4.5 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = res.color;
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(0.9, 1.2 * iconScale);
+      ctx.stroke();
+    }
+
+    if (t.mine) {
+      const comp = COMPANIES.find(c => c.id === t.mine.companyId);
+      const sz = 7.5 * scale;
+      ctx.fillStyle = comp ? comp.color : '#CBD5E1';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(p.x - sz/2, p.y - sz/2 - 4*scale, sz, sz);
+      ctx.strokeRect(p.x - sz/2, p.y - sz/2 - 4*scale, sz, sz);
+
+      const crates = Math.min(4, Math.ceil((t.mineStock || 0) / 2));
+      for (let c = 0; c < crates; c++) {
+        ctx.fillStyle = RESOURCES[t.resource]?.color || '#F59E0B';
+        ctx.fillRect(p.x + sz/2 + 2*scale, p.y - c * 2.6 * scale, 3*scale, 2.2*scale);
+      }
+    }
+
+    if (t.port) {
+      ctx.fillStyle = '#06B6D4';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y - 7.5*scale);
+      ctx.lineTo(p.x + 7*scale, p.y);
+      ctx.lineTo(p.x, p.y + 7.5*scale);
+      ctx.lineTo(p.x - 7*scale, p.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (t.city) {
+      const col = COUNTRIES[t.owner].tint;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(p.x - 6.5*scale, p.y - 10*scale, 5.5*scale, 13*scale);
+      ctx.strokeRect(p.x - 6.5*scale, p.y - 10*scale, 5.5*scale, 13*scale);
+      ctx.fillRect(p.x, p.y - 6*scale, 5.5*scale, 9*scale);
+      ctx.strokeRect(p.x, p.y - 6*scale, 5.5*scale, 9*scale);
+    }
+
+    if (t.outpost) {
+      ctx.fillStyle = '#16A34A';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(p.x + 5*scale, p.y - 8*scale);
+      ctx.lineTo(p.x + 11*scale, p.y + 2*scale);
+      ctx.lineTo(p.x - 1*scale, p.y + 2*scale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  // Raiders
+  const unitZoomScale = Math.min(1.25, Math.max(0.58, camZoom * 0.72 * iconScale));
+  for (const rd of sim.raiders) {
+    const t = sim.tiles[rd.tileId];
+    const p = projR(t.center, getEntityRadius(t) + 0.004);
+    if (p.rz < 0.02) continue;
+    const pulse = (1 + 0.18 * Math.sin(rd.pulse)) * Math.max(0.7, iconScale);
+    ctx.fillStyle = '#EF4444';
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - 7.5 * pulse);
+    ctx.lineTo(p.x + 6.5 * pulse, p.y);
+    ctx.lineTo(p.x, p.y + 7.5 * pulse);
+    ctx.lineTo(p.x - 6.5 * pulse, p.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Directional Cargo Trucks & Ships
+  for (const cv of sim.convoys) {
+    const aId = cv.path[cv.segIdx];
+    const bId = cv.path[cv.segIdx + 1];
+    if (aId === undefined || bId === undefined) continue;
+    const ta = sim.tiles[aId], tb = sim.tiles[bId];
+    const pos3D = vNorm(vLerp(ta.center, tb.center, cv.progress));
+    const rad = cv.isShip
+      ? (1.006 + computeTideAtDir(pos3D, worldMoonDir, worldSunDir).seaRadiusDelta)
+      : (getEntityRadius(ta) + (getEntityRadius(tb) - getEntityRadius(ta)) * cv.progress);
+    const p = projR(pos3D, rad);
+    if (p.rz < 0.02) continue;
+    const pA = projR(ta.center, rad);
+    const pB = projR(tb.center, rad);
+    const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+    const loadedCol = (cv.phase === 'to_dest') ? (RESOURCES[cv.res]?.color || '#F59E0B') : null;
+
+    if (cv.isShip) drawCargoShip(p.x, p.y, ang, unitZoomScale, loadedCol);
+    else drawCargoTruck(p.x, p.y, ang, unitZoomScale, loadedCol);
+  }
+
+  // Visible Worker Crews
+  for (const crew of sim.crews) {
+    const aId = crew.path[crew.segIdx] ?? crew.tileId;
+    const bId = crew.path[crew.segIdx + 1] ?? aId;
+    const ta = sim.tiles[aId], tb = sim.tiles[bId];
+    const pos3D = (aId === bId) ? ta.center : vNorm(vLerp(ta.center, tb.center, crew.progress));
+    const rad = aId === bId ? getEntityRadius(ta) : (getEntityRadius(ta) + (getEntityRadius(tb) - getEntityRadius(ta)) * crew.progress);
+    const p = projR(pos3D, rad);
+    if (p.rz < 0.02) continue;
+    const pA = projR(ta.center, rad);
+    const pB = projR(tb.center, rad);
+    const ang = aId === bId ? 0 : Math.atan2(pB.y - pA.y, pB.x - pA.x);
+    const scale = Math.min(1.3, Math.max(0.62, camZoom * 0.75 * iconScale));
+    drawWorkerCrew(p.x, p.y, ang, scale, crew.state, sim.tick);
+  }
+
+  // Mobile Patrol Vehicles
+  for (const pt of sim.patrols) {
+    const ta = sim.tiles[pt.tileId], tb = sim.tiles[pt.targetId];
+    const pos3D = vNorm(vLerp(ta.center, tb.center, pt.progress));
+    const rad = getEntityRadius(ta) + (getEntityRadius(tb) - getEntityRadius(ta)) * pt.progress;
+    const p = projR(pos3D, rad);
+    if (p.rz < 0.02) continue;
+    const pA = projR(ta.center, rad);
+    const pB = projR(tb.center, rad);
+    const ang = pt.tileId === pt.targetId ? 0 : Math.atan2(pB.y - pA.y, pB.x - pA.x);
+    const sc = Math.min(1.25, Math.max(0.62, camZoom * 0.75 * iconScale));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#0EA5E9';
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(7*sc, 0);
+    ctx.lineTo(-5*sc, 4.5*sc);
+    ctx.lineTo(-3*sc, 0);
+    ctx.lineTo(-5*sc, -4.5*sc);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Sparks
+  for (const sp of sim.sparks) {
+    const st = sim.tiles[sp.tileId];
+    const p = projR(st.center, getEntityRadius(st) + 0.005);
+    if (p.rz < 0.02) continue;
+    ctx.strokeStyle = sp.color;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, (7 - sp.ttl) * 3.0 * Math.max(0.75, iconScale), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // PASS 5: Foreground Moon Orbit, Near-Side 3D Moon & Solar Rim Glare
+  drawMoonOrbitHalf(true);
+  if (camMoonDir[2] > 0) drawMoonBody();
+
+  if (sunVis > 0.05 && sunDistFromCenter > r * 0.94) {
+    ctx.save();
+    ctx.globalAlpha = sunVis * 0.36;
+    const fx = cx + (cx - sunX) * 0.28;
+    const fy = cy + (cy - sunY) * 0.28;
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
+    ctx.beginPath();
+    ctx.arc(fx, fy, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
+    ctx.beginPath();
+    ctx.arc(cx + (cx - sunX) * 0.52, cy + (cy - sunY) * 0.52, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  isDragging = true;
+  dragMoved = false;
+  lastPtr = { x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+
+const TERRAIN_NAMES = {
+  ocean: 'Oceaan',
+  valley: 'Rivierdal',
+  land: 'Vlakte',
+  forest: 'Bos',
+  hills: 'Heuvels',
+  mountain: 'Gebergte'
+};
+
+function formatHeightM(meters) {
+  const num = Math.round(meters || 0);
+  const absStr = Math.abs(num).toLocaleString('nl-NL');
+  return `${num >= 0 ? '+' : '−'}${absStr} m`;
+}
+
+canvas.addEventListener('pointermove', (e) => {
+  if (isDragging) {
+    const dx = e.clientX - lastPtr.x;
+    const dy = e.clientY - lastPtr.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+    lastPtr = { x: e.clientX, y: e.clientY };
+    texPanX += dx / camZoom;
+    texPanY += dy / camZoom;
+    const sens = 0.0065 / Math.sqrt(camZoom);
+    camRot = mulMat3(rotX(-dy * sens), mulMat3(rotY(dx * sens), camRot));
+    return;
+  }
+
+  const tid = pickTileAtScreen(e.clientX, e.clientY);
+  if (sim && tid !== sim.hoveredTileId) {
+    sim.hoveredTileId = tid;
+    if (sim.activeTool === 'road' && tid !== null) {
+      sim.previewPath = findRoadPlanPath(tid);
+    } else {
+      sim.previewPath = null;
+    }
+    const hintEl = document.getElementById('hoverHint');
+    if (tid !== null) {
+      const t = sim.tiles[tid];
+      const terrName = TERRAIN_NAMES[t.terrain] || t.terrain;
+      const hm = `${t.heightMeters >= 0 ? '+' : '−'}${Math.abs(t.heightMeters)}m`;
+      const riverTag = t.hasRiver ? (t.road ? ' • Brug' : ' • Rivier') : '';
+      const tideTag = (t.terrain === 'ocean' || t.isCoastal)
+        ? (() => {
+            const td = computeTideAtDir(t.center, getWorldMoonDir(), getWorldSunDir());
+            return ` • Tij ${td.tideMeters >= 0 ? '+' : '−'}${Math.abs(td.tideMeters).toFixed(1).replace('.', ',')}m`;
+          })()
+        : '';
+      const ownerName = t.owner !== null ? COUNTRIES[t.owner].short : 'Neutraal';
+      const resName = t.resource ? ` • ${RESOURCES[t.resource].name}` : '';
+      let previewTxt = '';
+      if (sim.activeTool === 'road' && sim.previewPath && sim.previewPath.length > 0) {
+        let sumMoney = 0, sumStone = 0, sumWood = 0;
+        sim.previewPath.forEach(pid => {
+          const sp = getRoadSpecs(sim.tiles[pid]);
+          sumMoney += sp.money;
+          sumStone += sp.mats.stone || 0;
+          sumWood += sp.mats.wood || 0;
+        });
+        const matStr = sumWood > 0 ? `${sumStone}S+${sumWood}H` : `${sumStone}S`;
+        previewTxt = ` • Plan: ${sim.previewPath.length}x (€${sumMoney} + ${matStr})`;
+      }
+      hintEl.textContent = `#${t.id} ${terrName} (${hm}${riverTag}${tideTag}) • ${ownerName}${resName}${previewTxt}`;
+    } else {
+      hintEl.textContent = `${sim.tiles.length.toLocaleString('nl-NL')} tegels • Sleep om te draaien • Scroll om te zoomen`;
+    }
+  }
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  if (!isDragging) return;
+  isDragging = false;
+  if (!dragMoved) {
+    const tid = pickTileAtScreen(e.clientX, e.clientY);
+    if (tid !== null) handleTileClick(tid);
+  }
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  adjustZoom(e.deltaY < 0 ? 0.16 : -0.16);
+}, { passive: false });
+
+function adjustZoom(delta) {
+  camZoom = Math.max(0.75, Math.min(5.5, camZoom + delta));
+}
+
+function handleTileClick(tileId) {
+  sim.selectedTileId = tileId;
+  if (sim.activeTool === 'select') {
+    setTab('tile');
+    renderTileInspector();
+  } else if (sim.activeTool === 'road') {
+    dispatchCommand({ type: 'plan_road', tileId });
+  } else if (sim.activeTool === 'port') {
+    dispatchCommand({ type: 'plan_port', tileId });
+  } else if (sim.activeTool === 'outpost') {
+    dispatchCommand({ type: 'plan_outpost', tileId });
+  } else if (sim.activeTool === 'patrol') {
+    dispatchCommand({ type: 'deploy_patrol', tileId });
+  }
+}
+
+// ============================================================================
+// 6. UI CONTROLS & RENDERING
+// ============================================================================
+
+function setGameMode(mode) {
+  if (!sim) return;
+  sim.mode = mode;
+  if (mode === 'mp') {
+    sim.speed = 1;
+    pushLog('Verbonden met Online Dedicated Server (pauze uitgeschakeld).', 'info');
+  } else {
+    pushLog('Terug naar lokale Singleplayer-modus (pauze & snelheid actief).', 'info');
+  }
+  renderModeAndSpeedUI();
+}
+
+function setSpeed(s) {
+  if (!sim) return;
+  if (sim.mode === 'mp') {
+    pushLog('In Online Multiplayer kan het spel niet gepauzeerd of versneld worden.', 'warn');
+    return;
+  }
+  sim.speed = s;
+  renderModeAndSpeedUI();
+}
+
+function setTool(tool) {
+  sim.activeTool = tool;
+  sim.previewPath = null;
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tool === tool);
+  });
+  const labels = {
+    select: 'Inspecteer (klik een tegel)',
+    road: 'Weg plannen (€35–65 + Steen; Brug +1 Hout)',
+    port: 'Haven plannen (€120 + 3 Steen + 2 Hout)',
+    outpost: 'Wachtpost plannen (€90 + 2 Steen + 1 IJzer)',
+    patrol: 'Patrouille inzetten (€140 op voltooide weg)'
+  };
+  document.getElementById('toolHintPill').textContent = 'Actief gereedschap: ' + labels[tool];
+}
+
+function setOverlay(layer) {
+  sim.overlay = layer;
+  document.querySelectorAll('.overlay-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.overlay === layer);
+  });
+}
+
+function setTab(tab) {
+  sim.activeTab = tab;
+  ['deals', 'build', 'tile', 'companies'].forEach(id => {
+    document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  if (tab === 'deals') renderDealsUI();
+  if (tab === 'build') renderBuildTabUI();
+  if (tab === 'tile') renderTileInspector();
+  if (tab === 'companies') renderCompaniesUI();
+}
+
+function toggleDeal(dealId) {
+  const deal = sim.deals.find(d => d.id === dealId);
+  if (!deal) return;
+  deal.active = !deal.active;
+  pushLog(
+    deal.active ? `Handelsdeal geactiveerd: ${deal.title}` : `Handelsdeal beëindigd: ${deal.title}`,
+    deal.active ? 'good' : 'info'
+  );
+  updateGoals();
+  renderDealsUI();
+}
+
+function newRandomPlanet() {
+  createWorld();
+  focusPlayerCapital();
+}
+
+function renderModeAndSpeedUI() {
+  const isMP = sim.mode === 'mp';
+  document.getElementById('btnModeSP').classList.toggle('active', !isMP);
+  document.getElementById('btnModeMP').classList.toggle('active', isMP);
+  document.getElementById('modeBadge').textContent = isMP ? 'MP • Online Server' : 'Singleplayer';
+  document.getElementById('mpServerPill').classList.toggle('hidden', !isMP);
+
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    const sp = Number(btn.dataset.speed);
+    btn.disabled = isMP && sp !== 1;
+    btn.classList.toggle('active', sim.speed === sp);
+  });
+  renderHudStats();
+}
+
+function renderHudStats() {
+  document.getElementById('statMoney').textContent = '€' + Math.round(sim.money);
+  const freeCrews = Math.max(0, sim.totalCrews - sim.crews.length);
+  const crewEl = document.getElementById('statCrews');
+  crewEl.textContent = `${freeCrews}/${sim.totalCrews} vrij`;
+  crewEl.className = 'kpi-val ' + (freeCrews > 0 ? 'txt-ok' : 'txt-warn');
+
+  document.getElementById('statStone').textContent = String(sim.stock.stone || 0);
+  document.getElementById('statConvoys').textContent = String(sim.convoys.length);
+
+  const myRoads = sim.tiles.filter(t => (t.road || t.port) && (t.owner === 0 || t.owner === null));
+  const avgSafety = myRoads.length
+    ? Math.round((myRoads.reduce((s, t) => s + t.safety, 0) / myRoads.length) * 100)
+    : 100;
+  const safetyEl = document.getElementById('statSafety');
+  safetyEl.textContent = avgSafety + '%';
+  safetyEl.className = 'kpi-val ' + (avgSafety >= 70 ? 'txt-ok' : avgSafety >= 45 ? 'txt-warn' : 'txt-err');
+
+  document.getElementById('serverSubline').textContent = sim.mode === 'mp'
+    ? `Server Tick #${sim.tick} • 10 Hz • 24ms`
+    : `Tick #${sim.tick} • Lokaal (${sim.speed === 0 ? 'Pauze' : sim.speed + 'x'})`;
+}
+
+function renderGoalsUI() {
+  const sig = `${sim.goals.builtRoad}:${sim.goals.dealActive}:${sim.goals.routeGuarded}`;
+  if (sig === lastGoalsSig) return;
+  lastGoalsSig = sig;
+
+  const doneCount = [sim.goals.builtRoad, sim.goals.dealActive, sim.goals.routeGuarded].filter(Boolean).length;
+  document.getElementById('missionScore').textContent = `${doneCount}/3 voltooid`;
+
+  const items = [
+    { id: 'goal1', done: sim.goals.builtRoad,    num: '1', text: 'Plan een Weg naar een grondstof & laat je bouwploeg hem afbouwen' },
+    { id: 'goal2', done: sim.goals.dealActive,   num: '2', text: 'Activeer een handelsdeal bij ‘Handel & Deals’' },
+    { id: 'goal3', done: sim.goals.routeGuarded, num: '3', text: 'Bouw een Wachtpost of zet een Patrouille in langs je route' }
+  ];
+  for (const it of items) {
+    const el = document.getElementById(it.id);
+    el.className = it.done ? 'goal-item done' : 'goal-item';
+    el.innerHTML = `<span class="goal-badge">${it.done ? '✓' : it.num}</span><span>${it.text}</span>`;
+  }
+}
+
+function renderDealsUI() {
+  const sig = sim.deals.map(d => `${d.id}:${d.active}:${d.status}`).join('|');
+  if (sig === lastDealsSig) return;
+  lastDealsSig = sig;
+
+  const box = document.getElementById('dealsList');
+  box.innerHTML = sim.deals.map(d => {
+    const partner = COUNTRIES[d.partnerId];
+    let badgeCls = 'status-pill';
+    if (d.active && d.status === 'Leverend') badgeCls += ' ok';
+    else if (d.active && d.status.includes('Route')) badgeCls += ' warn';
+    else if (d.active && d.status.includes('Onveilig')) badgeCls += ' err';
+
+    return `
+      <div class="item-card">
+        <div class="deal-top">
+          <div>
+            <div class="deal-title">${d.title}</div>
+            <div class="deal-desc">${d.desc}</div>
+          </div>
+          <button onclick="toggleDeal('${d.id}')" class="deal-btn ${d.active ? 'stop' : ''}">
+            ${d.active ? 'Stop' : 'Sluit deal'}
+          </button>
+        </div>
+        <div class="deal-foot">
+          <span class="legend-item" style="color:var(--muted);">
+            <span class="dot" style="width:8px;height:8px;background:${partner.color}"></span>
+            ${partner.name}
+          </span>
+          <span class="${badgeCls}">${d.status}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBuildTabUI() {
+  const stockSig = Object.keys(RESOURCES).map(k => `${k}:${sim.stock[k] || 0}`).join(',');
+  const sitesSig = sim.sites.map(s => `${s.id}:${s.status}:${Math.round(s.progress)}`).join('|');
+  const crewsSig = sim.crews.map(c => `${c.id}:${c.state}:${c.tileId}`).join('|');
+  const sig = `${sim.population}|${sim.totalCrews}|${stockSig}|${sitesSig}|${crewsSig}`;
+  if (sig === lastBuildTabSig) return;
+  lastBuildTabSig = sig;
+
+  const statusLabels = {
+    waiting_crew: 'Wacht op bouwploeg',
+    waiting_materials: 'Wacht op grondstoffen',
+    waiting_road: 'Wacht op aangrenzende weg',
+    crew_enroute: 'Bouwploeg onderweg',
+    building: 'Wordt gebouwd',
+    blocked_raider: 'Geblokkeerd door rovers!'
+  };
+
+  const stockHtml = Object.values(RESOURCES).map(r => `
+    <div class="stock-cell">
+      <span class="legend-item"><span class="dot" style="background:${r.color}"></span>${r.name}</span>
+      <span class="mono" style="font-weight:700;">${sim.stock[r.id] || 0}</span>
+    </div>
+  `).join('');
+
+  const sitesHtml = sim.sites.length
+    ? sim.sites.map(s => {
+      const sLabel = s.type === 'road' ? getRoadSpecs(sim.tiles[s.tileId]).label : SITE_COSTS[s.type].label;
+      return `
+      <div class="item-card">
+        <div class="comp-head">
+          <span class="deal-title">${sLabel} • Tegel #${s.tileId}</span>
+          <span class="mono">${Math.round(s.progress)}%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill ${s.status === 'building' ? 'building' : ''}" style="width:${Math.round(s.progress)}%"></div></div>
+        <div class="comp-head" style="color:var(--muted);">
+          <span>${statusLabels[s.status] || s.status}</span>
+          <span>${formatMats(s.mats)}</span>
+        </div>
+      </div>
+    `;
+    }).join('')
+    : `<p class="muted-p">Geen actieve bouwplaatsen. Kies Weg, Haven of Wachtpost om een bouwploeg aan het werk te zetten.</p>`;
+
+  const crewSummary = `<div class="item-card"><div class="comp-head"><span class="deal-title">Bevolking &amp; Bouwploegen</span><span class="mono">${sim.population} inwoners • ${sim.crews.length}/${sim.totalCrews} actief</span></div><p class="muted-p">Voedselleveringen laten de bevolking groeien en spelen extra bouwploegen vrij.</p></div>`;
+
+  document.getElementById('buildTabContent').innerHTML = `
+    ${crewSummary}
+    <div class="deal-title">Voorraad in Hoofdstad</div>
+    <div class="stock-grid">${stockHtml}</div>
+    <div class="deal-title" style="margin-top:4px;">Bouwplaatsen (${sim.sites.length})</div>
+    ${sitesHtml}
+  `;
+}
+
+function renderTileInspector() {
+  const el = document.getElementById('tileInspectorContent');
+  if (sim.selectedTileId === null) return;
+  const t = sim.tiles[sim.selectedTileId];
+  const site = sim.sites.find(s => s.tileId === t.id);
+  const safePct = Math.round(t.safety * 100);
+  const matKey = (t.terrain === 'mountain' && t.surfaceHeight >= 0.106) ? 'snow' : t.terrain;
+  const worldSunDir = getWorldSunDir();
+  const worldMoonDir = getWorldMoonDir();
+  const ms = getMoonState(worldMoonDir, worldSunDir);
+  const tide = computeTideAtDir(t.center, worldMoonDir, worldSunDir);
+  const moonDot = vDot(t.center, worldMoonDir);
+  const lightLbl = (t.sunDot || 0) < -0.10
+    ? (moonDot > 0.08 && ms.effectiveIllum > 0.18 ? `Maanlicht (${Math.round(ms.effectiveIllum * 100)}%)` : 'Nacht')
+    : (t.sunDot || 0) < 0.12 ? 'Schemering'
+    : (t.castShadow || 0) > 0.25 ? 'Bergschaduw'
+    : 'Zonlicht';
+  const tideLbl = (t.terrain === 'ocean' || t.isCoastal) ? formatTideLabel(tide) : 'N.v.t. (Binnenland)';
+  const tideSig = (t.terrain === 'ocean' || t.isCoastal) ? Math.round(tide.tideMeters * 10) : 0;
+  const sig = `${t.id}:${t.owner}:${t.resource}:${t.mine ? t.mine.companyId : ''}:${t.mineStock}:${t.city}:${t.port}:${t.road}:${t.outpost}:${safePct}:${site ? site.progress : -1}:${matKey}:${lightLbl}:${tideSig}`;
+  if (sig === lastInspectorSig) return;
+  lastInspectorSig = sig;
+
+  const owner = t.owner !== null ? COUNTRIES[t.owner].name : 'Neutraal gebied';
+  const res = t.resource ? RESOURCES[t.resource].name : 'Geen zichtbare ader';
+  const comp = t.mine ? `${COMPANIES.find(c => c.id === t.mine.companyId)?.name} (${t.mineStock} kratten klaar)` : 'Geen';
+  const infraParts = [
+    t.city ? 'Hoofdstad' : '',
+    t.port ? 'Haven' : '',
+    t.road ? (t.hasRiver ? 'Weg + Brug' : 'Weg') : ''
+  ].filter(Boolean);
+  const infra = infraParts.join(', ') || (site ? `In aanbouw (${Math.round(site.progress)}%)` : 'Geen');
+  const safeCls = safePct >= 70 ? 'txt-ok' : safePct >= 45 ? 'txt-warn' : 'txt-err';
+
+  let roadSpecText = 'N.v.t. (Oceaan)';
+  if (t.terrain !== 'ocean') {
+    const sp = getRoadSpecs(t);
+    roadSpecText = `€${sp.money} + ${formatMats(sp.mats)} (${sp.label})`;
+  }
+  const hydroPill = t.hasRiver
+    ? `<span class="status-pill" style="border-color:var(--primary);color:var(--primary);">${t.road ? 'Brug' : `Rivier (${t.riverFlow})`}</span>`
+    : '';
+
+  el.innerHTML = `
+    <div class="item-card">
+      <div class="comp-head">
+        <span class="deal-title" style="font-size:14px;">Tegel #${t.id}</span>
+        <div style="display:flex;gap:4px;align-items:center;">
+          ${hydroPill}
+          <span class="status-pill">${TERRAIN_NAMES[t.terrain] || t.terrain}</span>
+        </div>
+      </div>
+      <div class="insp-grid">
+        <span class="muted-p">Hoogte:</span><span class="mono" style="font-weight:700;color:var(--fg);">${formatHeightM(t.heightMeters)}</span>
+        <span class="muted-p">Materiaal:</span><span style="font-weight:600;color:var(--fg);">${TERRAIN_MATERIAL_NAMES[matKey] || matKey}</span>
+        <span class="muted-p">Belichting:</span><span style="font-weight:600;color:var(--fg);">${lightLbl}</span>
+        <span class="muted-p">Getij:</span><span style="font-weight:600;color:var(--fg);">${tideLbl}</span>
+        <span class="muted-p">Land:</span><span style="font-weight:600;color:var(--fg);">${owner}</span>
+        <span class="muted-p">Grondstof:</span><span style="font-weight:600;color:var(--fg);">${res}</span>
+        <span class="muted-p">Mijn &amp; Opslag:</span><span style="font-weight:600;color:var(--fg);">${comp}</span>
+        <span class="muted-p">Infrastructuur:</span><span style="font-weight:600;color:var(--fg);">${infra}</span>
+        <span class="muted-p">Wegaanleg:</span><span style="font-weight:600;color:var(--fg);">${roadSpecText}</span>
+        <span class="muted-p">Bewaking:</span><span style="font-weight:600;color:var(--fg);">${t.outpost ? 'Wachtpost actief' : 'Niet bewaakt'}</span>
+        <span class="muted-p">Veiligheid:</span><span class="mono ${safeCls}" style="font-weight:700;">${safePct}%</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderCompaniesUI() {
+  const rows = COMPANIES.map(c => ({
+    c,
+    mines: sim.tiles.filter(t => t.mine && t.mine.companyId === c.id).length,
+    activeConvoys: sim.convoys.filter(cv => cv.companyId === c.id).length
+  }));
+  const sig = rows.map(r => `${r.c.id}:${r.mines}:${r.activeConvoys}`).join('|');
+  if (sig === lastCompaniesSig) return;
+  lastCompaniesSig = sig;
+
+  const box = document.getElementById('companiesList');
+  box.innerHTML = rows.map(({ c, mines, activeConvoys }) => `
+    <div class="item-card">
+      <div class="comp-head">
+        <span class="legend-item" style="font-weight:700;">
+          <span class="sq" style="background:${c.color}"></span>
+          ${c.name}
+        </span>
+        <span class="mono muted-p">${mines} mijn(en) • ${activeConvoys} vracht(en)</span>
+      </div>
+      <p class="muted-p">${c.desc}</p>
+    </div>
+  `).join('');
+}
+
+function renderLogUI() {
+  const box = document.getElementById('eventLog');
+  box.innerHTML = sim.logs.map(l => {
+    const cls = l.kind === 'good' ? 'log-row good'
+      : l.kind === 'danger' ? 'log-row danger'
+      : l.kind === 'warn' ? 'log-row warn'
+      : 'log-row';
+    return `<div class="${cls}"><span class="mono" style="opacity:0.7;">[${l.tick}]</span> ${l.msg}</div>`;
+  }).join('');
+}
+
+function renderAllUI() {
+  renderModeAndSpeedUI();
+  renderGoalsUI();
+  renderDealsUI();
+  renderBuildTabUI();
+  renderTileInspector();
+  renderCompaniesUI();
+  renderLogUI();
+}
+
+// ============================================================================
+// 7. MAIN LOOP (10 Hz Fixed Sim + 60 FPS Render)
+// ============================================================================
+
+let lastFrameTime = performance.now();
+let simAccumulator = 0;
+
+function mainLoop(now) {
+  const dt = Math.min(100, now - lastFrameTime);
+  lastFrameTime = now;
+
+  if (sim) {
+    if (sunAuto) {
+      sunAngle = (sunAngle + (dt / 1000) * 0.045) % (Math.PI * 2);
+      const deg = Math.round((sunAngle * 180 / Math.PI) % 360);
+      if (deg !== lastSyncedSunDeg) {
+        syncSunUI();
+        syncMoonUI();
+      }
+    }
+    if (moonAuto) {
+      moonAngle = (moonAngle + (dt / 1000) * 0.095) % (Math.PI * 2);
+      const mDeg = Math.round((moonAngle * 180 / Math.PI) % 360);
+      if (mDeg !== lastSyncedMoonDeg) {
+        syncMoonUI();
+      }
+    }
+    const mult = sim.mode === 'mp' ? 1 : sim.speed;
+    if (mult > 0) {
+      simAccumulator += dt * mult;
+      const stepMs = 100;
+      let safetySteps = 0;
+      while (simAccumulator >= stepMs && safetySteps < 6) {
+        stepSimulation();
+        simAccumulator -= stepMs;
+        safetySteps++;
+      }
+    }
+    renderPlanetFrame(now);
+    renderTileInspector();
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+updateThemeColors();
+createWorld(42817);
+focusPlayerCapital();
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>

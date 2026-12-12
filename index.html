@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planet Strategy v2 — 3D Planeet, Werkers &amp; Logistiek</title>
+  <title>Planet Strategy — 3D Planet, Crews &amp; Logistics</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230EA5E9'/></svg>" />
   <style>
     :root {
@@ -210,6 +210,11 @@
     .mono-btn {
       padding: 4px 5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .lang-btn {
+      padding: 4px 6px;
+      font-size: 11px;
     }
 
     .action-btn {
@@ -727,7 +732,7 @@
 </head>
 <body>
 
-  <!-- Top Strategische HUD -->
+  <!-- Top Strategic HUD -->
   <header class="top-header">
     <div class="header-inner">
       <div class="brand-group">
@@ -737,29 +742,29 @@
             <h1 class="brand-title">Planet Strategy</h1>
             <span id="modeBadge" class="mode-badge">Singleplayer</span>
           </div>
-          <p id="serverSubline" class="subline">Tick #0 • Lokaal (1x)</p>
+          <p id="serverSubline" class="subline">Tick #0 • Local (1x)</p>
         </div>
       </div>
 
       <div class="kpi-group">
-        <div class="kpi-pill" title="Beschikbaar geld">
-          <span class="kpi-label">Budget:</span>
-          <span id="statMoney" class="kpi-val">€760</span>
+        <div class="kpi-pill" data-i18n-title="tipBudget" title="Available treasury">
+          <span class="kpi-label" data-i18n="lblBudget">Budget:</span>
+          <span id="statMoney" class="kpi-val">$1000</span>
         </div>
-        <div class="kpi-pill" title="Vrije bouwploegen / Totaal aantal bouwploegen">
-          <span class="kpi-label">Werkers:</span>
-          <span id="statCrews" class="kpi-val txt-ok">4/4 vrij</span>
+        <div class="kpi-pill" data-i18n-title="tipCrews" title="Available construction crews / Total crews">
+          <span class="kpi-label" data-i18n="lblCrews">Crews:</span>
+          <span id="statCrews" class="kpi-val txt-ok">4/4 free</span>
         </div>
-        <div class="kpi-pill" title="Steenvoorraad in jouw hoofdstad voor wegaanleg">
-          <span class="kpi-label">Steen:</span>
-          <span id="statStone" class="kpi-val">14</span>
+        <div class="kpi-pill" data-i18n-title="tipStone" title="Stone stockpile in your capital for road construction">
+          <span class="kpi-label" data-i18n="lblStone">Stone:</span>
+          <span id="statStone" class="kpi-val">24</span>
         </div>
-        <div class="kpi-pill" title="Rijdende en varende handelskonvooien">
-          <span class="kpi-label">Konvooien:</span>
+        <div class="kpi-pill" data-i18n-title="tipConvoys" title="Active cargo trucks and ships">
+          <span class="kpi-label" data-i18n="lblConvoys">Convoys:</span>
           <span id="statConvoys" class="kpi-val">0</span>
         </div>
-        <div class="kpi-pill" title="Gemiddelde routeveiligheid">
-          <span class="kpi-label">Veilig:</span>
+        <div class="kpi-pill" data-i18n-title="tipSafety" title="Average logistics route safety">
+          <span class="kpi-label" data-i18n="lblSafety">Safe:</span>
           <span id="statSafety" class="kpi-val txt-ok">100%</span>
         </div>
       </div>
@@ -770,149 +775,154 @@
           <button id="btnModeMP" onclick="setGameMode('mp')" class="seg-btn">MP Server</button>
         </div>
 
-        <div class="seg-group" title="Pauze alleen in Singleplayer">
+        <div class="seg-group" data-i18n-title="tipSpeed" title="Pause only in Singleplayer">
           <button data-speed="0" onclick="setSpeed(0)" class="seg-btn mono-btn speed-btn">0x</button>
           <button data-speed="1" onclick="setSpeed(1)" class="seg-btn mono-btn speed-btn active">1x</button>
           <button data-speed="2" onclick="setSpeed(2)" class="seg-btn mono-btn speed-btn">2x</button>
           <button data-speed="4" onclick="setSpeed(4)" class="seg-btn mono-btn speed-btn">4x</button>
         </div>
 
-        <button id="btnTheme" onclick="toggleTheme()" class="action-btn" title="Wissel tussen donker en licht thema">
-          Licht
+        <div class="seg-group" id="langSwitch" title="Language / Taal">
+          <button id="btnLangEN" onclick="setLanguage('en')" class="seg-btn lang-btn active">EN</button>
+          <button id="btnLangNL" onclick="setLanguage('nl')" class="seg-btn lang-btn">NL</button>
+        </div>
+
+        <button id="btnTheme" onclick="toggleTheme()" class="action-btn" data-i18n-title="tipTheme" title="Toggle dark or light theme">
+          Light
         </button>
 
-        <button onclick="newRandomPlanet()" class="action-btn">
-          Nieuwe Planeet
+        <button id="btnNewPlanet" onclick="newRandomPlanet()" class="action-btn" data-i18n="btnNewPlanet">
+          New Planet
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Hoofdwerkruimte -->
+  <!-- Main Workspace -->
   <main class="workspace">
-    <!-- Linker 3D Planeet Canvas + Werkbalk -->
+    <!-- Left 3D Planet Canvas + Toolbar -->
     <section class="left-col">
       <div class="canvas-card">
         <canvas id="planetCanvas"></canvas>
 
-        <!-- Boven-links Overlay Lagen & Zoom -->
+        <!-- Top-left Overlays & Zoom -->
         <div class="canvas-top-left">
           <div class="float-seg">
-            <button data-overlay="standard" onclick="setOverlay('standard')" class="seg-btn overlay-btn active">Standaard</button>
-            <button data-overlay="relief" onclick="setOverlay('relief')" class="seg-btn overlay-btn">Reliëf</button>
-            <button data-overlay="resources" onclick="setOverlay('resources')" class="seg-btn overlay-btn">Grondstoffen</button>
-            <button data-overlay="safety" onclick="setOverlay('safety')" class="seg-btn overlay-btn">Veiligheid</button>
+            <button data-overlay="standard" onclick="setOverlay('standard')" class="seg-btn overlay-btn active" data-i18n="ovStandard">Standard</button>
+            <button data-overlay="relief" onclick="setOverlay('relief')" class="seg-btn overlay-btn" data-i18n="ovRelief">Relief</button>
+            <button data-overlay="resources" onclick="setOverlay('resources')" class="seg-btn overlay-btn" data-i18n="ovResources">Resources</button>
+            <button data-overlay="safety" onclick="setOverlay('safety')" class="seg-btn overlay-btn" data-i18n="ovSafety">Safety</button>
           </div>
           <div class="float-seg">
-            <button onclick="adjustZoom(0.25)" class="seg-btn mono-btn" title="Inzoomen">+</button>
-            <button onclick="adjustZoom(-0.25)" class="seg-btn mono-btn" title="Uitzoomen">−</button>
-            <button onclick="focusPlayerCapital()" class="seg-btn" title="Centreer op jouw hoofdstad">Centrum</button>
+            <button onclick="adjustZoom(0.25)" class="seg-btn mono-btn" data-i18n-title="tipZoomIn" title="Zoom in">+</button>
+            <button onclick="adjustZoom(-0.25)" class="seg-btn mono-btn" data-i18n-title="tipZoomOut" title="Zoom out">−</button>
+            <button onclick="focusPlayerCapital()" class="seg-btn" data-i18n="btnCenter" data-i18n-title="tipCenter" title="Center on your capital">Center</button>
           </div>
         </div>
 
-        <!-- Boven-rechts Hint / Server Indicator -->
+        <!-- Top-right Hint / Server Indicator -->
         <div class="canvas-top-right">
-          <div id="mpServerPill" class="float-pill mp-pill hidden">
-            Online Server Simuleert (Pauze geblokkeerd)
+          <div id="mpServerPill" class="float-pill mp-pill hidden" data-i18n="mpServerPill">
+            Online Server Simulating (Pause locked)
           </div>
           <div id="hoverHint" class="float-pill" style="color: var(--muted);">
-            2.562 tegels • Sleep om te draaien • Scroll om te zoomen
+            2,562 tiles • Drag to rotate • Scroll to zoom
           </div>
-          <div class="float-pill sun-pill" title="Stel de stand van de zon in om schaduwen en dag/nacht te verplaatsen">
-            <span class="sun-lbl">☀ Zon</span>
+          <div class="float-pill sun-pill" data-i18n-title="tipSun" title="Adjust sun angle to shift shadows and day/night">
+            <span class="sun-lbl" data-i18n="lblSun">☀ Sun</span>
             <input id="sunSlider" type="range" min="0" max="360" step="1" value="35" oninput="setSunAngleDeg(this.value)" />
             <span id="sunTimeLbl" class="sun-deg">14:20</span>
-            <button id="btnSunAuto" onclick="toggleSunAuto()" class="seg-btn active" title="Laat de zon langzaam ronddraaien (dag/nacht-cyclus)">Auto</button>
+            <button id="btnSunAuto" onclick="toggleSunAuto()" class="seg-btn active" data-i18n-title="tipSunAuto" title="Slowly orbit the sun (day/night cycle)">Auto</button>
           </div>
-          <div id="moonPill" class="float-pill moon-pill" title="Stel de stand van de maan in voor maanlicht, schijngestalte en getijden (eb & vloed)">
-            <span class="moon-lbl">☽ Maan</span>
+          <div id="moonPill" class="float-pill moon-pill" title="Adjust moon angle for moonlight, lunar phase and tides">
+            <span class="moon-lbl" data-i18n="lblMoon">☽ Moon</span>
             <input id="moonSlider" type="range" min="0" max="360" step="1" value="180" oninput="setMoonAngleDeg(this.value)" />
             <span id="moonPhaseLbl" class="moon-phase">72%</span>
-            <button id="btnMoonAuto" onclick="toggleMoonAuto()" class="seg-btn active" title="Laat de maan rond de planeet draaien">Auto</button>
+            <button id="btnMoonAuto" onclick="toggleMoonAuto()" class="seg-btn active" data-i18n-title="tipMoonAuto" title="Orbit the moon around the planet">Auto</button>
           </div>
         </div>
 
-        <!-- Onderste Legenda Strip in Canvas -->
+        <!-- Bottom Canvas Legend Strip -->
         <div class="canvas-bottom">
           <div class="float-pill legend-pill">
-            <span class="legend-item"><span class="dot" style="background:#F59E0B"></span>Olie</span>
-            <span class="legend-item"><span class="dot" style="background:#64748B"></span>IJzer</span>
-            <span class="legend-item"><span class="dot" style="background:#06B6D4"></span>Koper</span>
-            <span class="legend-item"><span class="dot" style="background:#475569"></span>Kool</span>
-            <span class="legend-item"><span class="dot" style="background:#22C55E"></span>Voedsel</span>
-            <span class="legend-item"><span class="dot" style="background:#84CC16"></span>Hout</span>
-            <span class="legend-item"><span class="dot" style="background:#EAB308"></span>Steen</span>
-            <span class="legend-item"><span class="dot" style="background:#D946EF"></span>Zeldzaam</span>
-            <span class="legend-item"><span class="sq" style="background:#38BDF8;height:4px;"></span>Rivier</span>
-            <span class="legend-item"><span class="sq" style="background:#FACC15"></span>Bouwers</span>
-            <span class="legend-item"><span class="sq" style="background:#EF4444"></span>Rovers</span>
+            <span class="legend-item"><span class="dot" style="background:#F59E0B"></span><span data-i18n="res_oil">Oil</span></span>
+            <span class="legend-item"><span class="dot" style="background:#64748B"></span><span data-i18n="res_iron">Iron</span></span>
+            <span class="legend-item"><span class="dot" style="background:#06B6D4"></span><span data-i18n="res_copper">Copper</span></span>
+            <span class="legend-item"><span class="dot" style="background:#475569"></span><span data-i18n="res_coal">Coal</span></span>
+            <span class="legend-item"><span class="dot" style="background:#22C55E"></span><span data-i18n="res_food">Food</span></span>
+            <span class="legend-item"><span class="dot" style="background:#84CC16"></span><span data-i18n="res_wood">Wood</span></span>
+            <span class="legend-item"><span class="dot" style="background:#EAB308"></span><span data-i18n="res_stone">Stone</span></span>
+            <span class="legend-item"><span class="dot" style="background:#D946EF"></span><span data-i18n="res_rare">Rare</span></span>
+            <span class="legend-item"><span class="sq" style="background:#38BDF8;height:4px;"></span><span data-i18n="legRiver">River</span></span>
+            <span class="legend-item"><span class="sq" style="background:#FACC15"></span><span data-i18n="legCrews">Crews</span></span>
+            <span class="legend-item"><span class="sq" style="background:#EF4444"></span><span data-i18n="legRaiders">Raiders</span></span>
           </div>
           <div id="toolHintPill" class="float-pill" style="font-weight:600;">
-            Actief gereedschap: Inspecteer
+            Active tool: Inspect
           </div>
         </div>
       </div>
 
-      <!-- Bouw- & Bewakingswerkbalk -->
+      <!-- Build & Guard Toolbar -->
       <div class="toolbar">
         <button data-tool="select" onclick="setTool('select')" class="tool-btn active">
-          <div class="t-title">Inspecteer</div>
-          <div class="t-sub">Bekijk tegel &amp; voorraad</div>
+          <div class="t-title" data-i18n="toolTitle_select">Inspect</div>
+          <div class="t-sub" data-i18n="toolSub_select">View tile &amp; stock</div>
         </button>
         <button data-tool="road" onclick="setTool('road')" class="tool-btn">
-          <div class="t-title">Plan Weg (€35–65 + S)</div>
-          <div class="t-sub">Brug (+Hout) / Bergpas</div>
+          <div class="t-title" data-i18n="toolTitle_road">Plan Road ($35–65 + S)</div>
+          <div class="t-sub" data-i18n="toolSub_road">Bridge (+Wood) / Mtn Pass</div>
         </button>
         <button data-tool="port" onclick="setTool('port')" class="tool-btn">
-          <div class="t-title">Plan Haven (€120 + 3S/2H)</div>
-          <div class="t-sub">Kusttegel + schip</div>
+          <div class="t-title" data-i18n="toolTitle_port">Plan Port ($120 + 3S/2W)</div>
+          <div class="t-sub" data-i18n="toolSub_port">Coastal tile + cargo ship</div>
         </button>
         <button data-tool="outpost" onclick="setTool('outpost')" class="tool-btn">
-          <div class="t-title">Wachtpost (€90 + 2S/1IJ)</div>
-          <div class="t-sub">Bunker + radarzone</div>
+          <div class="t-title" data-i18n="toolTitle_outpost">Outpost ($90 + 2S/1I)</div>
+          <div class="t-sub" data-i18n="toolSub_outpost">Bunker + radar zone</div>
         </button>
         <button data-tool="patrol" onclick="setTool('patrol')" class="tool-btn span-mobile">
-          <div class="t-title">Patrouille (€140)</div>
-          <div class="t-sub">Escorte langs route</div>
+          <div class="t-title" data-i18n="toolTitle_patrol">Patrol ($140)</div>
+          <div class="t-sub" data-i18n="toolSub_patrol">Route escort unit</div>
         </button>
       </div>
     </section>
 
-    <!-- Rechter Zijpaneel -->
+    <!-- Right Sidebar -->
     <aside class="sidebar">
       <div class="side-card">
         <div class="mission-head">
-          <h2>Strategische Missie</h2>
-          <span id="missionScore" class="mission-score">0/3 voltooid</span>
+          <h2 data-i18n="missionTitle">Strategic Mission</h2>
+          <span id="missionScore" class="mission-score">0/3 completed</span>
         </div>
         <div class="goals-list">
           <div id="goal1" class="goal-item">
             <span class="goal-badge">1</span>
-            <span>Plan een Weg naar een grondstof &amp; laat je bouwploeg hem afbouwen</span>
+            <span>Plan a Road to a resource &amp; let your crew finish building it</span>
           </div>
           <div id="goal2" class="goal-item">
             <span class="goal-badge">2</span>
-            <span>Activeer een handelsdeal bij ‘Handel &amp; Deals’</span>
+            <span>Activate a trade deal under ‘Trade’</span>
           </div>
           <div id="goal3" class="goal-item">
             <span class="goal-badge">3</span>
-            <span>Bouw een Wachtpost of zet een Patrouille in langs je route</span>
+            <span>Build an Outpost or deploy a Patrol along your route</span>
           </div>
         </div>
       </div>
 
       <div class="tabs-card">
         <div class="tabs-nav">
-          <button data-tab="deals" onclick="setTab('deals')" class="tab-btn active">Handel</button>
-          <button data-tab="build" onclick="setTab('build')" class="tab-btn">Bouw &amp; Opslag</button>
-          <button data-tab="tile" onclick="setTab('tile')" class="tab-btn">Tegel</button>
-          <button data-tab="companies" onclick="setTab('companies')" class="tab-btn">Bedrijven</button>
+          <button data-tab="deals" onclick="setTab('deals')" class="tab-btn active" data-i18n="tabDeals">Trade</button>
+          <button data-tab="build" onclick="setTab('build')" class="tab-btn" data-i18n="tabBuild">Build &amp; Stock</button>
+          <button data-tab="tile" onclick="setTab('tile')" class="tab-btn" data-i18n="tabTile">Tile</button>
+          <button data-tab="companies" onclick="setTab('companies')" class="tab-btn" data-i18n="tabCompanies">Companies</button>
         </div>
 
         <div class="tabs-body">
           <div id="tab-deals" class="tab-pane">
-            <p class="muted-p">
-              Sluit verdragen met 5 buurlanden. Vrachtwagens en containerschepen rijden pas zodra wegen of havens afgebouwd én veilig zijn.
+            <p class="muted-p" data-i18n="dealsIntro">
+              Sign trade treaties with 5 neighbors. Trucks and cargo ships launch once roads or ports are built and safe.
             </p>
             <div id="dealsList" class="tab-pane"></div>
           </div>
@@ -922,14 +932,14 @@
           </div>
 
           <div id="tab-tile" class="tab-pane hidden">
-            <div id="tileInspectorContent" class="muted-p">
-              Klik een tegel op de 3D-planeet om terrein, grondstof, mijnoogst, bouwstatus en veiligheid te bekijken.
+            <div id="tileInspectorContent" class="muted-p" data-i18n="tileIntro">
+              Click any tile on the 3D planet to inspect terrain, resource deposits, mine output, construction status and safety.
             </div>
           </div>
 
           <div id="tab-companies" class="tab-pane hidden">
-            <p class="muted-p">
-              Zelfstandige bedrijven bouwen mijnen langs voltooide wegen, slaan grondstoffen fysiek op en halen vracht op met vrachtwagens.
+            <p class="muted-p" data-i18n="companiesIntro">
+              Autonomous companies build mines along finished roads, stockpile crates on-site and haul freight with trucks.
             </p>
             <div id="companiesList" class="tab-pane"></div>
           </div>
@@ -938,8 +948,8 @@
 
       <div class="log-card">
         <div class="log-head">
-          <h3>Planeet-Log</h3>
-          <span class="muted-p">Werkers, Vracht &amp; Bewaking</span>
+          <h3 data-i18n="logTitle">Planet Log</h3>
+          <span class="muted-p" data-i18n="logSub">Crews, Freight &amp; Defense</span>
         </div>
         <div id="eventLog" class="log-list"></div>
       </div>
@@ -948,40 +958,575 @@
 
 <script>
 // ============================================================================
+// 0. INTERNATIONALIZATION (EN default + live NL toggle)
+// ============================================================================
+
+function detectInitialLang() {
+  try {
+    if (typeof window !== 'undefined' && window.location) {
+      const p = new URLSearchParams(window.location.search).get('lang');
+      if (p === 'nl' || p === 'en') return p;
+    }
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem('planetStrategyLang');
+      if (saved === 'nl' || saved === 'en') return saved;
+    }
+  } catch (e) {}
+  return 'en';
+}
+
+let currentLang = detectInitialLang();
+const moneySym = () => (currentLang === 'nl' ? '€' : '$');
+const numLocale = () => (currentLang === 'nl' ? 'nl-NL' : 'en-US');
+const fmtNum = (n) => Number(n || 0).toLocaleString(numLocale());
+const fmtDec1 = (n) => (currentLang === 'nl' ? Number(n).toFixed(1).replace('.', ',') : Number(n).toFixed(1));
+
+const I18N = {
+  en: {
+    docTitle: 'Planet Strategy — 3D Planet, Crews & Logistics',
+    static: {
+      lblBudget: 'Budget:',
+      lblCrews: 'Crews:',
+      lblStone: 'Stone:',
+      lblConvoys: 'Convoys:',
+      lblSafety: 'Safe:',
+      btnNewPlanet: 'New Planet',
+      ovStandard: 'Standard',
+      ovRelief: 'Relief',
+      ovResources: 'Resources',
+      ovSafety: 'Safety',
+      btnCenter: 'Center',
+      mpServerPill: 'Online Server Simulating (Pause locked)',
+      lblSun: '☀ Sun',
+      lblMoon: '☽ Moon',
+      res_oil: 'Oil',
+      res_iron: 'Iron',
+      res_copper: 'Copper',
+      res_coal: 'Coal',
+      res_food: 'Food',
+      res_wood: 'Wood',
+      res_stone: 'Stone',
+      res_rare: 'Rare',
+      legRiver: 'River',
+      legCrews: 'Crews',
+      legRaiders: 'Raiders',
+      toolTitle_select: 'Inspect',
+      toolSub_select: 'View tile & stock',
+      toolTitle_road: 'Plan Road ($35–65 + S)',
+      toolSub_road: 'Bridge (+Wood) / Mtn Pass',
+      toolTitle_port: 'Plan Port ($120 + 3S/2W)',
+      toolSub_port: 'Coastal tile + cargo ship',
+      toolTitle_outpost: 'Outpost ($90 + 2S/1I)',
+      toolSub_outpost: 'Bunker + radar zone',
+      toolTitle_patrol: 'Patrol ($140)',
+      toolSub_patrol: 'Route escort unit',
+      missionTitle: 'Strategic Mission',
+      tabDeals: 'Trade',
+      tabBuild: 'Build & Stock',
+      tabTile: 'Tile',
+      tabCompanies: 'Companies',
+      dealsIntro: 'Sign trade treaties with 5 neighbors. Trucks and cargo ships launch once roads or ports are built and safe.',
+      tileIntro: 'Click any tile on the 3D planet to inspect terrain, resource deposits, mine output, construction status and safety.',
+      companiesIntro: 'Autonomous companies build mines along finished roads, stockpile crates on-site and haul freight with trucks.',
+      logTitle: 'Planet Log',
+      logSub: 'Crews, Freight & Defense'
+    },
+    titles: {
+      tipBudget: 'Available treasury',
+      tipCrews: 'Available construction crews / Total crews',
+      tipStone: 'Stone stockpile in your capital for road construction',
+      tipConvoys: 'Active cargo trucks and ships',
+      tipSafety: 'Average logistics route safety',
+      tipSpeed: 'Pause only in Singleplayer',
+      tipTheme: 'Toggle dark or light theme',
+      tipZoomIn: 'Zoom in',
+      tipZoomOut: 'Zoom out',
+      tipCenter: 'Center on your capital',
+      tipSun: 'Adjust sun angle to shift shadows and day/night',
+      tipSunAuto: 'Slowly orbit the sun (day/night cycle)',
+      tipMoonAuto: 'Orbit the moon around the planet'
+    },
+    resources: {
+      oil: 'Oil', iron: 'Iron', copper: 'Copper', coal: 'Coal',
+      food: 'Food', wood: 'Wood', stone: 'Stone', rare: 'Rare'
+    },
+    resShort: { stone: 'S', wood: 'W', iron: 'I' },
+    countries: {
+      0: { name: 'Republic of Nova (You)', short: 'Nova' },
+      1: { name: 'Solis Federation',       short: 'Solis' },
+      2: { name: 'Valdoria Union',         short: 'Valdoria' },
+      3: { name: 'Kestrel Coast',          short: 'Kestrel' },
+      4: { name: 'Nordmark',               short: 'Nordmark' },
+      5: { name: 'Orbis Trade League',     short: 'Orbis' }
+    },
+    companies: {
+      terrabuild: 'Quarries stone & timber for road building and infrastructure.',
+      meridian:   'Builds oil rigs & coal mines and operates fuel tankers.',
+      nordic:     'Extracts metals along guarded trade corridors.',
+      veloce:     'Hauls food supplies and coordinates cross-border convoys.'
+    },
+    deals: {
+      deal_solis_iron:    { title: 'Steel & Copper Pact (Solis)',       desc: (m) => `Exchange Iron & Copper by truck or cargo ship (+${m}45/load).` },
+      deal_valdoria_oil:  { title: 'Fuel Corridor (Valdoria)',          desc: (m) => `Oil & coal deliveries along central highways (+${m}55/load).` },
+      deal_kestrel_sea:   { title: 'Sea Trade & Timber Export (Kestrel)',desc: (m) => `Requires a built Port. Cargo ships (+${m}64/ship).` },
+      deal_noordmark_rare:{ title: 'Rare Metals (Nordmark)',            desc: (m) => `High-value freight over distant corridors (+${m}78/load).` },
+      deal_orbis_food:    { title: 'Food & Transit Union (Orbis)',      desc: (m) => `Transit rights for autonomous cargo trucks (+${m}36/load).` }
+    },
+    dealStatus: {
+      inactive: 'Inactive',
+      needs_route: 'Route needed (Port/Road)',
+      unsafe: 'Unsafe! Guard route',
+      delivering: 'Delivering'
+    },
+    siteLabels: {
+      road: 'Road',
+      valleyRoad: 'Valley Road',
+      hillRoad: 'Hill Road',
+      mountainPass: 'Mtn Pass',
+      bridge: 'Bridge',
+      mountainBridge: 'Mtn Bridge',
+      port: 'Port',
+      outpost: 'Outpost'
+    },
+    terrainNames: {
+      ocean: 'Ocean',
+      valley: 'River Valley',
+      land: 'Plains',
+      forest: 'Forest',
+      hills: 'Hills',
+      mountain: 'Mountains'
+    },
+    terrainMaterialNames: {
+      ocean: 'Deep Ocean Waves (Glossy Water)',
+      valley: 'Fertile Alluvial Loam & Meadow',
+      land: 'Grassland & Steppe',
+      forest: 'Dense Conifer Forest (Canopy)',
+      hills: 'Highland Heath & Gravel',
+      mountain: 'Layered Granite & Slate',
+      snow: 'Alpine Glacier Snow'
+    },
+    moonPhases: {
+      eclipse: 'Lunar Eclipse',
+      new: 'New Moon',
+      crescent: 'Crescent Moon',
+      half: 'Half Moon',
+      gibbous: 'Gibbous Moon',
+      full: 'Full Moon'
+    },
+    moonShortEclipse: 'Eclipse',
+    moonTooltip: (phase, pct, regime) => `Moon: ${phase} (${pct}% lit) • ${regime}`,
+    tides: {
+      spring: 'Spring Tide',
+      neap: 'Neap Tide',
+      normal: 'Normal Tide',
+      ebb: 'Ebb',
+      flood: 'Flood',
+      high: 'High Water',
+      low: 'Low Water',
+      mid: 'Mid Tide'
+    },
+    toolPrefix: 'Active tool: ',
+    toolHints: {
+      select: 'Inspect (click any tile)',
+      road: 'Plan Road ($35–65 + Stone; Bridge +1 Wood)',
+      port: 'Plan Port ($120 + 3 Stone + 2 Wood)',
+      outpost: 'Plan Outpost ($90 + 2 Stone + 1 Iron)',
+      patrol: 'Deploy Patrol ($140 on finished road)'
+    },
+    themeBtn: { dark: 'Dark', light: 'Light' },
+    hud: {
+      badgeSP: 'Singleplayer',
+      badgeMP: 'MP • Online Server',
+      crewsFree: (free, total) => `${free}/${total} free`,
+      sublineMP: (tick) => `Server Tick #${tick} • 10 Hz • 24ms`,
+      sublineLocal: (tick, spStr) => `Tick #${tick} • Local (${spStr})`,
+      pause: 'Paused'
+    },
+    hover: {
+      idle: (count) => `${count} tiles • Drag to rotate • Scroll to zoom`,
+      bridge: ' • Bridge',
+      river: ' • River',
+      tide: (sign, absStr) => ` • Tide ${sign}${absStr}m`,
+      neutral: 'Neutral',
+      plan: (len, m, sumMoney, matStr) => ` • Plan: ${len}x (${m}${sumMoney} + ${matStr})`
+    },
+    goals: {
+      score: (done) => `${done}/3 completed`,
+      g1: 'Plan a Road to a resource & let your crew finish building it',
+      g2: 'Activate a trade deal under ‘Trade’',
+      g3: 'Build an Outpost or deploy a Patrol along your route'
+    },
+    dealBtn: { stop: 'Stop', sign: 'Sign deal' },
+    build: {
+      statusLabels: {
+        waiting_crew: 'Waiting for crew',
+        waiting_materials: 'Waiting for materials',
+        waiting_road: 'Waiting for adjacent road',
+        crew_enroute: 'Crew en route',
+        building: 'Under construction',
+        blocked_raider: 'Blocked by raiders!'
+      },
+      noSites: 'No active construction sites. Select Road, Port or Outpost to dispatch a construction crew.',
+      crewsTitle: 'Population &amp; Crews',
+      crewsStats: (pop, busy, total) => `${pop} citizens • ${busy}/${total} active`,
+      crewsHint: 'Food deliveries grow your population and unlock additional construction crews.',
+      stockTitle: 'Capital Stockpile',
+      sitesTitle: (cnt) => `Construction Sites (${cnt})`,
+      tilePrefix: 'Tile'
+    },
+    companiesMeta: {
+      stats: (mines, convoys) => `${mines} mine(s) • ${convoys} freight`
+    },
+    inspector: {
+      tileTitle: (id) => `Tile #${id}`,
+      height: 'Elevation:',
+      material: 'Material:',
+      lighting: 'Lighting:',
+      tide: 'Tide:',
+      nation: 'Nation:',
+      resource: 'Resource:',
+      mineStock: 'Mine &amp; Stock:',
+      infra: 'Infrastructure:',
+      roadCost: 'Road Cost:',
+      defense: 'Defense:',
+      safety: 'Safety:',
+      lightMoon: (pct) => `Moonlight (${pct}%)`,
+      lightNight: 'Night',
+      lightTwilight: 'Twilight',
+      lightShadow: 'Mountain Shadow',
+      lightSun: 'Sunlight',
+      naInland: 'N/A (Inland)',
+      naOcean: 'N/A (Ocean)',
+      neutral: 'Neutral territory',
+      noDeposit: 'No visible deposit',
+      cratesReady: (n) => `${n} crates ready`,
+      none: 'None',
+      capital: 'Capital',
+      port: 'Port',
+      roadBridge: 'Road + Bridge',
+      road: 'Road',
+      underConst: (pct) => `Under construction (${pct}%)`,
+      outpostActive: 'Outpost active',
+      unguarded: 'Unguarded',
+      riverFlow: (f) => `River (${f})`,
+      bridge: 'Bridge'
+    }
+  },
+  nl: {
+    docTitle: 'Planet Strategy — 3D Planeet, Werkers & Logistiek',
+    static: {
+      lblBudget: 'Budget:',
+      lblCrews: 'Werkers:',
+      lblStone: 'Steen:',
+      lblConvoys: 'Konvooien:',
+      lblSafety: 'Veilig:',
+      btnNewPlanet: 'Nieuwe Planeet',
+      ovStandard: 'Standaard',
+      ovRelief: 'Reliëf',
+      ovResources: 'Grondstoffen',
+      ovSafety: 'Veiligheid',
+      btnCenter: 'Centrum',
+      mpServerPill: 'Online Server Simuleert (Pauze geblokkeerd)',
+      lblSun: '☀ Zon',
+      lblMoon: '☽ Maan',
+      res_oil: 'Olie',
+      res_iron: 'IJzer',
+      res_copper: 'Koper',
+      res_coal: 'Kool',
+      res_food: 'Voedsel',
+      res_wood: 'Hout',
+      res_stone: 'Steen',
+      res_rare: 'Zeldzaam',
+      legRiver: 'Rivier',
+      legCrews: 'Bouwers',
+      legRaiders: 'Rovers',
+      toolTitle_select: 'Inspecteer',
+      toolSub_select: 'Bekijk tegel & voorraad',
+      toolTitle_road: 'Plan Weg (€35–65 + S)',
+      toolSub_road: 'Brug (+Hout) / Bergpas',
+      toolTitle_port: 'Plan Haven (€120 + 3S/2H)',
+      toolSub_port: 'Kusttegel + schip',
+      toolTitle_outpost: 'Wachtpost (€90 + 2S/1IJ)',
+      toolSub_outpost: 'Bunker + radarzone',
+      toolTitle_patrol: 'Patrouille (€140)',
+      toolSub_patrol: 'Escorte langs route',
+      missionTitle: 'Strategische Missie',
+      tabDeals: 'Handel',
+      tabBuild: 'Bouw & Opslag',
+      tabTile: 'Tegel',
+      tabCompanies: 'Bedrijven',
+      dealsIntro: 'Sluit verdragen met 5 buurlanden. Vrachtwagens en containerschepen rijden pas zodra wegen of havens afgebouwd én veilig zijn.',
+      tileIntro: 'Klik een tegel op de 3D-planeet om terrein, grondstof, mijnoogst, bouwstatus en veiligheid te bekijken.',
+      companiesIntro: 'Zelfstandige bedrijven bouwen mijnen langs voltooide wegen, slaan grondstoffen fysiek op en halen vracht op met vrachtwagens.',
+      logTitle: 'Planeet-Log',
+      logSub: 'Werkers, Vracht & Bewaking'
+    },
+    titles: {
+      tipBudget: 'Beschikbaar geld',
+      tipCrews: 'Vrije bouwploegen / Totaal aantal bouwploegen',
+      tipStone: 'Steenvoorraad in jouw hoofdstad voor wegaanleg',
+      tipConvoys: 'Rijdende en varende handelskonvooien',
+      tipSafety: 'Gemiddelde routeveiligheid',
+      tipSpeed: 'Pauze alleen in Singleplayer',
+      tipTheme: 'Wissel tussen donker en licht thema',
+      tipZoomIn: 'Inzoomen',
+      tipZoomOut: 'Uitzoomen',
+      tipCenter: 'Centreer op jouw hoofdstad',
+      tipSun: 'Stel de stand van de zon in om schaduwen en dag/nacht te verplaatsen',
+      tipSunAuto: 'Laat de zon langzaam ronddraaien (dag/nacht-cyclus)',
+      tipMoonAuto: 'Laat de maan rond de planeet draaien'
+    },
+    resources: {
+      oil: 'Olie', iron: 'IJzer', copper: 'Koper', coal: 'Steenkool',
+      food: 'Voedsel', wood: 'Hout', stone: 'Steen', rare: 'Zeldzaam'
+    },
+    resShort: { stone: 'S', wood: 'H', iron: 'IJ' },
+    countries: {
+      0: { name: 'Republiek Nova (Jij)', short: 'Nova' },
+      1: { name: 'Federatie Solis',       short: 'Solis' },
+      2: { name: 'Unie Valdoria',         short: 'Valdoria' },
+      3: { name: 'Kuststaat Kestrel',     short: 'Kestrel' },
+      4: { name: 'Noordmark',             short: 'Noordmark' },
+      5: { name: 'Handelsbond Orbis',     short: 'Orbis' }
+    },
+    companies: {
+      terrabuild: 'Delft steen en hout voor wegaanleg en bouwwerken.',
+      meridian:   'Bouwt boortorens & kolenmijnen en rijdt tankwagens.',
+      nordic:     'Ontgint metalen langs bewaakte corridors.',
+      veloce:     'Vervoert voedsel en beheert interlandelijke konvooien.'
+    },
+    deals: {
+      deal_solis_iron:    { title: 'Staal- & Koperverdrag (Solis)',      desc: (m) => `Wissel IJzer/Koper uit per vrachtwagen of schip (+${m}45/vracht).` },
+      deal_valdoria_oil:  { title: 'Brandstofcorridor (Valdoria)',       desc: (m) => `Olie- en steenkoolhandel over centrale wegen (+${m}55/vracht).` },
+      deal_kestrel_sea:   { title: 'Zeehandel & Houtexport (Kestrel)',   desc: (m) => `Vereist een afgebouwde Haven. Vrachtschepen (+${m}64/schip).` },
+      deal_noordmark_rare:{ title: 'Zeldzame Metalen (Noordmark)',       desc: (m) => `Hoogwaardig transport langs verre corridors (+${m}78/vracht).` },
+      deal_orbis_food:    { title: 'Voedsel- & Tolunie (Orbis)',         desc: (m) => `Doorgangsrecht voor autonome vrachtwagens (+${m}36/vracht).` }
+    },
+    dealStatus: {
+      inactive: 'Inactief',
+      needs_route: 'Route nodig (Haven/Weg)',
+      unsafe: 'Onveilig! Bewaak route',
+      delivering: 'Leverend'
+    },
+    siteLabels: {
+      road: 'Weg',
+      valleyRoad: 'Dalweg',
+      hillRoad: 'Heuvelweg',
+      mountainPass: 'Bergpas',
+      bridge: 'Brug',
+      mountainBridge: 'Bergbrug',
+      port: 'Haven',
+      outpost: 'Wachtpost'
+    },
+    terrainNames: {
+      ocean: 'Oceaan',
+      valley: 'Rivierdal',
+      land: 'Vlakte',
+      forest: 'Bos',
+      hills: 'Heuvels',
+      mountain: 'Gebergte'
+    },
+    terrainMaterialNames: {
+      ocean: 'Diepzeegolven (Glanzend water)',
+      valley: 'Vruchtbare Rivierklei & Weide',
+      land: 'Grasvlakte & Steppe',
+      forest: 'Dicht Naaldbos (Bladerdak)',
+      hills: 'Heidelandschap & Kiezels',
+      mountain: 'Gelaagd Graniet & Leisteen',
+      snow: 'Alpiene Gletsjersneeuw'
+    },
+    moonPhases: {
+      eclipse: 'Maansverduistering',
+      new: 'Nieuwe Maan',
+      crescent: 'Sikkelmaan',
+      half: 'Halve Maan',
+      gibbous: 'Wassende/Afn. Maan',
+      full: 'Volle Maan'
+    },
+    moonShortEclipse: 'Verduist.',
+    moonTooltip: (phase, pct, regime) => `Maan: ${phase} (${pct}% verlicht) • ${regime}`,
+    tides: {
+      spring: 'Springtij',
+      neap: 'Doodtij',
+      normal: 'Normaal tij',
+      ebb: 'Eb',
+      flood: 'Vloed',
+      high: 'Hoogwater',
+      low: 'Laagwater',
+      mid: 'Middentij'
+    },
+    toolPrefix: 'Actief gereedschap: ',
+    toolHints: {
+      select: 'Inspecteer (klik een tegel)',
+      road: 'Weg plannen (€35–65 + Steen; Brug +1 Hout)',
+      port: 'Haven plannen (€120 + 3 Steen + 2 Hout)',
+      outpost: 'Wachtpost plannen (€90 + 2 Steen + 1 IJzer)',
+      patrol: 'Patrouille inzetten (€140 op voltooide weg)'
+    },
+    themeBtn: { dark: 'Donker', light: 'Licht' },
+    hud: {
+      badgeSP: 'Singleplayer',
+      badgeMP: 'MP • Online Server',
+      crewsFree: (free, total) => `${free}/${total} vrij`,
+      sublineMP: (tick) => `Server Tick #${tick} • 10 Hz • 24ms`,
+      sublineLocal: (tick, spStr) => `Tick #${tick} • Lokaal (${spStr})`,
+      pause: 'Pauze'
+    },
+    hover: {
+      idle: (count) => `${count} tegels • Sleep om te draaien • Scroll om te zoomen`,
+      bridge: ' • Brug',
+      river: ' • Rivier',
+      tide: (sign, absStr) => ` • Tij ${sign}${absStr}m`,
+      neutral: 'Neutraal',
+      plan: (len, m, sumMoney, matStr) => ` • Plan: ${len}x (${m}${sumMoney} + ${matStr})`
+    },
+    goals: {
+      score: (done) => `${done}/3 voltooid`,
+      g1: 'Plan een Weg naar een grondstof & laat je bouwploeg hem afbouwen',
+      g2: 'Activeer een handelsdeal bij ‘Handel & Deals’',
+      g3: 'Bouw een Wachtpost of zet een Patrouille in langs je route'
+    },
+    dealBtn: { stop: 'Stop', sign: 'Sluit deal' },
+    build: {
+      statusLabels: {
+        waiting_crew: 'Wacht op bouwploeg',
+        waiting_materials: 'Wacht op grondstoffen',
+        waiting_road: 'Wacht op aangrenzende weg',
+        crew_enroute: 'Bouwploeg onderweg',
+        building: 'Wordt gebouwd',
+        blocked_raider: 'Geblokkeerd door rovers!'
+      },
+      noSites: 'Geen actieve bouwplaatsen. Kies Weg, Haven of Wachtpost om een bouwploeg aan het werk te zetten.',
+      crewsTitle: 'Bevolking &amp; Bouwploegen',
+      crewsStats: (pop, busy, total) => `${pop} inwoners • ${busy}/${total} actief`,
+      crewsHint: 'Voedselleveringen laten de bevolking groeien en spelen extra bouwploegen vrij.',
+      stockTitle: 'Voorraad in Hoofdstad',
+      sitesTitle: (cnt) => `Bouwplaatsen (${cnt})`,
+      tilePrefix: 'Tegel'
+    },
+    companiesMeta: {
+      stats: (mines, convoys) => `${mines} mijn(en) • ${convoys} vracht(en)`
+    },
+    inspector: {
+      tileTitle: (id) => `Tegel #${id}`,
+      height: 'Hoogte:',
+      material: 'Materiaal:',
+      lighting: 'Belichting:',
+      tide: 'Getij:',
+      nation: 'Land:',
+      resource: 'Grondstof:',
+      mineStock: 'Mijn &amp; Opslag:',
+      infra: 'Infrastructuur:',
+      roadCost: 'Wegaanleg:',
+      defense: 'Bewaking:',
+      safety: 'Veiligheid:',
+      lightMoon: (pct) => `Maanlicht (${pct}%)`,
+      lightNight: 'Nacht',
+      lightTwilight: 'Schemering',
+      lightShadow: 'Bergschaduw',
+      lightSun: 'Zonlicht',
+      naInland: 'N.v.t. (Binnenland)',
+      naOcean: 'N.v.t. (Oceaan)',
+      neutral: 'Neutraal gebied',
+      noDeposit: 'Geen zichtbare ader',
+      cratesReady: (n) => `${n} kratten klaar`,
+      none: 'Geen',
+      capital: 'Hoofdstad',
+      port: 'Haven',
+      roadBridge: 'Weg + Brug',
+      road: 'Weg',
+      underConst: (pct) => `In aanbouw (${pct}%)`,
+      outpostActive: 'Wachtpost actief',
+      unguarded: 'Niet bewaakt',
+      riverFlow: (f) => `Rivier (${f})`,
+      bridge: 'Brug'
+    }
+  }
+};
+
+const getDict = () => I18N[currentLang] || I18N.en;
+const getResName = (id) => getDict().resources[id] || id;
+const getCountryName = (id, short = false) => {
+  const c = getDict().countries[id];
+  return c ? (short ? c.short : c.name) : (COUNTRIES[id] ? (short ? COUNTRIES[id].short : COUNTRIES[id].name) : '');
+};
+const getCompanyDesc = (id) => getDict().companies[id] || '';
+const getSiteLabel = (key) => getDict().siteLabels[key] || key;
+
+function applyStaticLanguageUI() {
+  if (typeof document === 'undefined') return;
+  const d = getDict();
+  document.documentElement.lang = currentLang;
+  document.title = d.docTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (d.static[key] !== undefined) el.textContent = d.static[key];
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const key = el.dataset.i18nTitle;
+    if (d.titles[key] !== undefined) el.title = d.titles[key];
+  });
+  const btnEn = document.getElementById('btnLangEN');
+  const btnNl = document.getElementById('btnLangNL');
+  if (btnEn) btnEn.classList.toggle('active', currentLang === 'en');
+  if (btnNl) btnNl.classList.toggle('active', currentLang === 'nl');
+}
+
+function setLanguage(lang) {
+  if (lang !== 'en' && lang !== 'nl') return;
+  currentLang = lang;
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem('planetStrategyLang', lang);
+  } catch (e) {}
+  applyStaticLanguageUI();
+  if (typeof updateThemeColors === 'function') updateThemeColors();
+  if (typeof syncSunUI === 'function') syncSunUI();
+  if (typeof syncMoonUI === 'function') syncMoonUI();
+  if (typeof renderToolHint === 'function') renderToolHint();
+  if (typeof renderHoverHint === 'function') renderHoverHint(sim ? sim.hoveredTileId : null);
+  lastGoalsSig = '';
+  lastDealsSig = '';
+  lastInspectorSig = '';
+  lastCompaniesSig = '';
+  lastBuildTabSig = '';
+  if (sim && typeof renderAllUI === 'function') renderAllUI();
+}
+
+// ============================================================================
 // 1. PURE SIMULATION CORE (Mirrors PlanetStrategy.Core in C#)
 // ============================================================================
 
 const RESOURCES = {
-  oil:    { id: 'oil',    name: 'Olie',      color: '#F59E0B', value: 46 },
-  iron:   { id: 'iron',   name: 'IJzer',     color: '#64748B', value: 38 },
-  copper: { id: 'copper', name: 'Koper',     color: '#06B6D4', value: 48 },
-  coal:   { id: 'coal',   name: 'Steenkool', color: '#475569', value: 30 },
-  food:   { id: 'food',   name: 'Voedsel',   color: '#22C55E', value: 28 },
-  wood:   { id: 'wood',   name: 'Hout',      color: '#84CC16', value: 30 },
-  stone:  { id: 'stone',  name: 'Steen',     color: '#EAB308', value: 32 },
-  rare:   { id: 'rare',   name: 'Zeldzaam',  color: '#D946EF', value: 68 }
+  oil:    { id: 'oil',    color: '#F59E0B', value: 46 },
+  iron:   { id: 'iron',   color: '#64748B', value: 38 },
+  copper: { id: 'copper', color: '#06B6D4', value: 48 },
+  coal:   { id: 'coal',   color: '#475569', value: 30 },
+  food:   { id: 'food',   color: '#22C55E', value: 28 },
+  wood:   { id: 'wood',   color: '#84CC16', value: 30 },
+  stone:  { id: 'stone',  color: '#EAB308', value: 32 },
+  rare:   { id: 'rare',   color: '#D946EF', value: 68 }
 };
 
 const COUNTRIES = [
-  { id: 0, name: 'Republiek Nova (Jij)', short: 'Nova',     color: '#0EA5E9', tint: '#38BDF8', isPlayer: true },
-  { id: 1, name: 'Federatie Solis',      short: 'Solis',    color: '#10B981', tint: '#34D399', isPlayer: false },
-  { id: 2, name: 'Unie Valdoria',        short: 'Valdoria', color: '#F59E0B', tint: '#FBBF24', isPlayer: false },
-  { id: 3, name: 'Kuststaat Kestrel',    short: 'Kestrel',  color: '#8B5CF6', tint: '#A78BFA', isPlayer: false },
-  { id: 4, name: 'Noordmark',            short: 'Noordmark',color: '#EC4899', tint: '#F472B6', isPlayer: false },
-  { id: 5, name: 'Handelsbond Orbis',    short: 'Orbis',    color: '#14B8A6', tint: '#2DD4BF', isPlayer: false }
+  { id: 0, color: '#0EA5E9', tint: '#38BDF8', isPlayer: true },
+  { id: 1, color: '#10B981', tint: '#34D399', isPlayer: false },
+  { id: 2, color: '#F59E0B', tint: '#FBBF24', isPlayer: false },
+  { id: 3, color: '#8B5CF6', tint: '#A78BFA', isPlayer: false },
+  { id: 4, color: '#EC4899', tint: '#F472B6', isPlayer: false },
+  { id: 5, color: '#14B8A6', tint: '#2DD4BF', isPlayer: false }
 ];
 
 const COMPANIES = [
-  { id: 'terrabuild', name: 'TerraBuild Materials', color: '#EAB308', specialty: ['stone', 'wood'], desc: 'Delft steen en hout voor wegaanleg en bouwwerken.' },
-  { id: 'meridian',   name: 'Meridian Energy',      color: '#F59E0B', specialty: ['oil', 'coal'],   desc: 'Bouwt boortorens & kolenmijnen en rijdt tankwagens.' },
-  { id: 'nordic',     name: 'Nordic Ore Corp',      color: '#94A3B8', specialty: ['iron', 'copper', 'rare'], desc: 'Ontgint metalen langs bewaakte corridors.' },
-  { id: 'veloce',     name: 'Veloce Logistics',     color: '#22C55E', specialty: ['food'],          desc: 'Vervoert voedsel en beheert interlandelijke konvooien.' }
+  { id: 'terrabuild', name: 'TerraBuild Materials', color: '#EAB308', specialty: ['stone', 'wood'] },
+  { id: 'meridian',   name: 'Meridian Energy',      color: '#F59E0B', specialty: ['oil', 'coal'] },
+  { id: 'nordic',     name: 'Nordic Ore Corp',      color: '#94A3B8', specialty: ['iron', 'copper', 'rare'] },
+  { id: 'veloce',     name: 'Veloce Logistics',     color: '#22C55E', specialty: ['food'] }
 ];
 
 const SITE_COSTS = {
-  road:    { money: 40,  mats: { stone: 1 },          label: 'Weg',       buildSpeed: 10 },
-  port:    { money: 120, mats: { stone: 3, wood: 2 }, label: 'Haven',     buildSpeed: 6 },
-  outpost: { money: 90,  mats: { stone: 2, iron: 1 }, label: 'Wachtpost', buildSpeed: 7 }
+  road:    { money: 40,  mats: { stone: 1 },          labelKey: 'road',    buildSpeed: 10 },
+  port:    { money: 120, mats: { stone: 3, wood: 2 }, labelKey: 'port',    buildSpeed: 6 },
+  outpost: { money: 90,  mats: { stone: 2, iron: 1 }, labelKey: 'outpost', buildSpeed: 7 }
 };
 const PATROL_COST = 140;
 
@@ -1141,31 +1686,31 @@ function getRoadSpecs(tile) {
   let money = 40;
   let buildSpeed = 10;
   const mats = { stone: 1 };
-  let label = 'Weg';
+  let labelKey = 'road';
 
   if (tile.terrain === 'valley') {
     money = 35;
     buildSpeed = 12;
-    label = 'Dalweg';
+    labelKey = 'valleyRoad';
   } else if (tile.terrain === 'hills') {
     money = 50;
     buildSpeed = 8;
-    label = 'Heuvelweg';
+    labelKey = 'hillRoad';
   } else if (tile.terrain === 'mountain') {
     money = 65;
     buildSpeed = 6;
     mats.stone = 2;
-    label = 'Bergpas';
+    labelKey = 'mountainPass';
   }
 
   if (tile.hasRiver) {
     money += 15;
     mats.wood = 1;
     buildSpeed = Math.min(buildSpeed, 7);
-    label = tile.terrain === 'mountain' ? 'Bergbrug' : 'Brug';
+    labelKey = tile.terrain === 'mountain' ? 'mountainBridge' : 'bridge';
   }
 
-  return { money, mats, buildSpeed, label };
+  return { money, mats, buildSpeed, labelKey, get label() { return getSiteLabel(labelKey); } };
 }
 
 function computeContinuousHeights(tiles, rivers) {
@@ -1765,52 +2310,42 @@ function createWorld(seed = Math.floor(Math.random() * 999999) + 1) {
     {
       id: 'deal_solis_iron',
       partnerId: 1,
-      title: 'Staal- & Koperverdrag (Solis)',
-      desc: 'Wissel IJzer/Koper uit per vrachtwagen of schip (+€45/vracht).',
       resource: 'iron',
       reward: 45,
       active: false,
-      status: 'Inactief'
+      status: 'inactive'
     },
     {
       id: 'deal_valdoria_oil',
       partnerId: 2,
-      title: 'Brandstofcorridor (Valdoria)',
-      desc: 'Olie- en steenkoolhandel over centrale wegen (+€55/vracht).',
       resource: 'oil',
       reward: 55,
       active: false,
-      status: 'Inactief'
+      status: 'inactive'
     },
     {
       id: 'deal_kestrel_sea',
       partnerId: 3,
-      title: 'Zeehandel & Houtexport (Kestrel)',
-      desc: 'Vereist een afgebouwde Haven. Vrachtschepen (+€64/schip).',
       resource: 'wood',
       reward: 64,
       active: false,
-      status: 'Inactief'
+      status: 'inactive'
     },
     {
       id: 'deal_noordmark_rare',
       partnerId: 4,
-      title: 'Zeldzame Metalen (Noordmark)',
-      desc: 'Hoogwaardig transport langs verre corridors (+€78/vracht).',
       resource: 'rare',
       reward: 78,
       active: false,
-      status: 'Inactief'
+      status: 'inactive'
     },
     {
       id: 'deal_orbis_food',
       partnerId: 5,
-      title: 'Voedsel- & Tolunie (Orbis)',
-      desc: 'Doorgangsrecht voor autonome vrachtwagens (+€36/vracht).',
       resource: 'food',
       reward: 36,
       active: false,
-      status: 'Inactief'
+      status: 'inactive'
     }
   ];
 
@@ -1878,8 +2413,12 @@ function createWorld(seed = Math.floor(Math.random() * 999999) + 1) {
   if (typeof syncSunUI === 'function') syncSunUI();
   if (typeof syncMoonUI === 'function') syncMoonUI();
 
-  pushLog(`Planeet #${seed} (${tiles.length.toLocaleString('nl-NL')} tegels, ${rivers.length} rivieren, bergketens & dalen) klaar.`, 'info');
-  pushLog('Bouwploegen (4/4 vrij) klaar in Nova. Rivierbruggen vragen +Hout; bergpassen +Steen.', 'good');
+  pushLog((l) => l === 'nl'
+    ? `Planeet #${seed} (${fmtNum(tiles.length)} tegels, ${rivers.length} rivieren, bergketens & dalen) klaar.`
+    : `Planet #${seed} (${fmtNum(tiles.length)} tiles, ${rivers.length} rivers, mountain ranges & valleys) ready.`, 'info');
+  pushLog((l) => l === 'nl'
+    ? 'Bouwploegen (4/4 vrij) klaar in Nova. Rivierbruggen vragen +Hout; bergpassen +Steen.'
+    : 'Construction crews (4/4 free) ready in Nova. River bridges need +Wood; mountain passes +Stone.', 'good');
   updateGoals();
   renderAllUI();
 }
@@ -1923,15 +2462,27 @@ function getMoonState(moonDir, sunDir) {
     : 1.0;
   const effectiveIllum = illumination * eclipseFactor;
   const inEclipse = eclipseFactor < 0.75;
-  const phaseName = inEclipse ? 'Maansverduistering'
-    : illumination < 0.08 ? 'Nieuwe Maan'
-    : illumination < 0.38 ? 'Sikkelmaan'
-    : illumination < 0.62 ? 'Halve Maan'
-    : illumination < 0.90 ? 'Wassende/Afn. Maan'
-    : 'Volle Maan';
+  const phaseKey = inEclipse ? 'eclipse'
+    : illumination < 0.08 ? 'new'
+    : illumination < 0.38 ? 'crescent'
+    : illumination < 0.62 ? 'half'
+    : illumination < 0.90 ? 'gibbous'
+    : 'full';
   const alignment = Math.abs(moonSunDot);
-  const tideRegime = alignment > 0.78 ? 'Springtij' : alignment < 0.35 ? 'Doodtij' : 'Normaal tij';
-  return { moonSunDot, illumination, effectiveIllum, eclipseFactor, inEclipse, phaseName, alignment, tideRegime };
+  const tideRegimeKey = alignment > 0.78 ? 'spring' : alignment < 0.35 ? 'neap' : 'normal';
+  const d = getDict();
+  return {
+    moonSunDot,
+    illumination,
+    effectiveIllum,
+    eclipseFactor,
+    inEclipse,
+    phaseKey,
+    phaseName: d.moonPhases[phaseKey],
+    alignment,
+    tideRegimeKey,
+    tideRegime: d.tides[tideRegimeKey]
+  };
 }
 
 function computeTideAtDir(dir, moonDir, sunDir) {
@@ -1951,11 +2502,12 @@ function computeTideAtDir(dir, moonDir, sunDir) {
 }
 
 function formatTideLabel(tide) {
+  const t = getDict().tides;
   const val = tide.tideMeters;
   const sign = val >= 0 ? '+' : '−';
-  const absStr = Math.abs(val).toFixed(1).replace('.', ',');
-  const regime = tide.isSpringTide ? 'Springtij' : tide.isNeapTide ? 'Doodtij' : (tide.tideFactor < -0.15 ? 'Eb' : 'Vloed');
-  const state = tide.tideFactor > 0.24 ? 'Hoogwater' : tide.tideFactor < -0.15 ? 'Laagwater' : 'Middentij';
+  const absStr = fmtDec1(Math.abs(val));
+  const regime = tide.isSpringTide ? t.spring : tide.isNeapTide ? t.neap : (tide.tideFactor < -0.15 ? t.ebb : t.flood);
+  const state = tide.tideFactor > 0.24 ? t.high : tide.tideFactor < -0.15 ? t.low : t.mid;
   return `${state} (${sign}${absStr} m • ${regime})`;
 }
 
@@ -2399,7 +2951,7 @@ function hasMaterials(mats) {
 }
 
 function formatMats(mats) {
-  return Object.entries(mats).map(([k, amt]) => `${amt} ${RESOURCES[k].name}`).join(' + ');
+  return Object.entries(mats).map(([k, amt]) => `${amt} ${getResName(k)}`).join(' + ');
 }
 
 function dispatchCommand(cmd) {
@@ -2410,13 +2962,17 @@ function dispatchCommand(cmd) {
   if (cmd.type === 'plan_road') {
     const path = findRoadPlanPath(cmd.tileId);
     if (!path || path.length === 0) {
-      pushLog('Deze tegel heeft al een weg of bouwplan, of is onbereikbaar over land.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Deze tegel heeft al een weg of bouwplan, of is onbereikbaar over land.'
+        : 'This tile already has a road or blueprint, or is unreachable over land.', 'warn');
       return;
     }
     let totalMoney = 0;
     path.forEach(tileId => { totalMoney += getRoadSpecs(sim.tiles[tileId]).money; });
     if (sim.money < totalMoney) {
-      pushLog(`Onvoldoende budget voor ${path.length} geplande wegtegel(s) (€${totalMoney} nodig).`, 'warn');
+      pushLog((l) => l === 'nl'
+        ? `Onvoldoende budget voor ${path.length} geplande wegtegel(s) (€${totalMoney} nodig).`
+        : `Insufficient budget for ${path.length} planned road tile(s) ($${totalMoney} needed).`, 'warn');
       return;
     }
     sim.money -= totalMoney;
@@ -2434,31 +2990,47 @@ function dispatchCommand(cmd) {
     });
     const hasBridge = path.some(id => sim.tiles[id].hasRiver);
     const hasMtn = path.some(id => sim.tiles[id].terrain === 'mountain');
-    const note = hasBridge ? ' (incl. rivierbrug: extra Hout)' : hasMtn ? ' (incl. bergpas: extra Steen)' : '';
-    pushLog(`Bouwplan voor ${path.length} wegtegel(s) ingepland (-€${totalMoney})${note}. Bouwploegen vertrekken!`, 'good');
+    pushLog((l) => {
+      if (l === 'nl') {
+        const note = hasBridge ? ' (incl. rivierbrug: extra Hout)' : hasMtn ? ' (incl. bergpas: extra Steen)' : '';
+        return `Bouwplan voor ${path.length} wegtegel(s) ingepland (-€${totalMoney})${note}. Bouwploegen vertrekken!`;
+      }
+      const note = hasBridge ? ' (incl. river bridge: extra Wood)' : hasMtn ? ' (incl. mountain pass: extra Stone)' : '';
+      return `Scheduled road plan for ${path.length} tile(s) (-$${totalMoney})${note}. Crews deploying!`;
+    }, 'good');
   }
   else if (cmd.type === 'plan_port') {
     const isCoastal = t.terrain !== 'ocean' && t.neighbors.some(n => sim.tiles[n].terrain === 'ocean');
     if (!isCoastal) {
-      pushLog('Een Haven moet op een kusttegel naast de oceaan gepland worden.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Een Haven moet op een kusttegel naast de oceaan gepland worden.'
+        : 'A Port must be planned on a coastal tile next to the ocean.', 'warn');
       return;
     }
     if (t.port || hasSite(t.id, 'port')) {
-      pushLog('Hier staat of komt al een Haven.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Hier staat of komt al een Haven.'
+        : 'There is already a Port or blueprint here.', 'warn');
       return;
     }
     if (t.owner !== 0 && t.owner !== null) {
-      pushLog('Je kunt geen haven bouwen in het gebied van een ander land.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Je kunt geen haven bouwen in het gebied van een ander land.'
+        : 'You cannot build a port inside another nation’s territory.', 'warn');
       return;
     }
     const net = getPlayerBuiltNetwork();
     const reachable = net.has(t.id) || t.neighbors.some(n => net.has(n));
     if (!reachable) {
-      pushLog('Sluit deze kusttegel eerst aan met een voltooide Weg zodat bouwploegen erbij kunnen.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Sluit deze kusttegel eerst aan met een voltooide Weg zodat bouwploegen erbij kunnen.'
+        : 'Connect this coastal tile with a finished Road first so crews can reach it.', 'warn');
       return;
     }
     if (sim.money < SITE_COSTS.port.money) {
-      pushLog(`Onvoldoende budget voor Havenplan (€${SITE_COSTS.port.money} nodig).`, 'warn');
+      pushLog((l) => l === 'nl'
+        ? `Onvoldoende budget voor Havenplan (€${SITE_COSTS.port.money} nodig).`
+        : `Insufficient budget for Port plan ($${SITE_COSTS.port.money} needed).`, 'warn');
       return;
     }
     sim.money -= SITE_COSTS.port.money;
@@ -2471,29 +3043,41 @@ function dispatchCommand(cmd) {
       mats: { ...SITE_COSTS.port.mats },
       matsDelivered: false
     });
-    pushLog(`Haven bouwplan op tegel #${t.id} (-€${SITE_COSTS.port.money}). Vereist ${formatMats(SITE_COSTS.port.mats)}.`, 'good');
+    pushLog((l) => l === 'nl'
+      ? `Haven bouwplan op tegel #${t.id} (-€${SITE_COSTS.port.money}). Vereist ${formatMats(SITE_COSTS.port.mats)}.`
+      : `Port blueprint queued on tile #${t.id} (-$${SITE_COSTS.port.money}). Requires ${formatMats(SITE_COSTS.port.mats)}.`, 'good');
   }
   else if (cmd.type === 'plan_outpost') {
     if (t.terrain === 'ocean') {
-      pushLog('Wachtposten kunnen alleen op land of wegen geplaatst worden.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Wachtposten kunnen alleen op land of wegen geplaatst worden.'
+        : 'Outposts can only be built on land or road tiles.', 'warn');
       return;
     }
     if (t.outpost || hasSite(t.id, 'outpost')) {
-      pushLog('Hier staat of komt al een Wachtpost.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Hier staat of komt al een Wachtpost.'
+        : 'There is already an Outpost or blueprint here.', 'warn');
       return;
     }
     if (t.owner !== 0 && t.owner !== null && !t.road) {
-      pushLog('Bouw wachtposten langs jouw eigen grenzen of wegen.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Bouw wachtposten langs jouw eigen grenzen of wegen.'
+        : 'Build outposts along your own borders or roads.', 'warn');
       return;
     }
     const net = getPlayerBuiltNetwork();
     const reachable = net.has(t.id) || t.neighbors.some(n => net.has(n));
     if (!reachable) {
-      pushLog('Bouwploegen moeten deze tegel eerst via een weg kunnen bereiken.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Bouwploegen moeten deze tegel eerst via een weg kunnen bereiken.'
+        : 'Construction crews must first be able to reach this tile by road.', 'warn');
       return;
     }
     if (sim.money < SITE_COSTS.outpost.money) {
-      pushLog(`Onvoldoende budget voor Wachtpost (€${SITE_COSTS.outpost.money} nodig).`, 'warn');
+      pushLog((l) => l === 'nl'
+        ? `Onvoldoende budget voor Wachtpost (€${SITE_COSTS.outpost.money} nodig).`
+        : `Insufficient budget for Outpost ($${SITE_COSTS.outpost.money} needed).`, 'warn');
       return;
     }
     sim.money -= SITE_COSTS.outpost.money;
@@ -2506,19 +3090,27 @@ function dispatchCommand(cmd) {
       mats: { ...SITE_COSTS.outpost.mats },
       matsDelivered: false
     });
-    pushLog(`Wachtpost gepland op tegel #${t.id} (-€${SITE_COSTS.outpost.money}). Vereist ${formatMats(SITE_COSTS.outpost.mats)}.`, 'good');
+    pushLog((l) => l === 'nl'
+      ? `Wachtpost gepland op tegel #${t.id} (-€${SITE_COSTS.outpost.money}). Vereist ${formatMats(SITE_COSTS.outpost.mats)}.`
+      : `Outpost planned on tile #${t.id} (-$${SITE_COSTS.outpost.money}). Requires ${formatMats(SITE_COSTS.outpost.mats)}.`, 'good');
   }
   else if (cmd.type === 'deploy_patrol') {
     if (!t.road && !t.city && !t.port) {
-      pushLog('Patrouilles rijden over voltooide Wegen. Klik op een voltooide wegtegel.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Patrouilles rijden over voltooide Wegen. Klik op een voltooide wegtegel.'
+        : 'Patrols travel along finished Roads. Click a completed road tile.', 'warn');
       return;
     }
     if (sim.patrols.length >= 8) {
-      pushLog('Maximum van 8 actieve patrouilles op de planeet bereikt.', 'warn');
+      pushLog((l) => l === 'nl'
+        ? 'Maximum van 8 actieve patrouilles op de planeet bereikt.'
+        : 'Maximum of 8 active patrols on the planet reached.', 'warn');
       return;
     }
     if (sim.money < PATROL_COST) {
-      pushLog(`Onvoldoende budget voor een Patrouille (€${PATROL_COST} nodig).`, 'warn');
+      pushLog((l) => l === 'nl'
+        ? `Onvoldoende budget voor een Patrouille (€${PATROL_COST} nodig).`
+        : `Insufficient budget for a Patrol ($${PATROL_COST} needed).`, 'warn');
       return;
     }
     sim.money -= PATROL_COST;
@@ -2530,7 +3122,9 @@ function dispatchCommand(cmd) {
       cooldown: 0
     });
     sim.goals.routeGuarded = true;
-    pushLog(`Patrouille-eenheid ingezet vanaf tegel #${t.id} (-€${PATROL_COST}).`, 'good');
+    pushLog((l) => l === 'nl'
+      ? `Patrouille-eenheid ingezet vanaf tegel #${t.id} (-€${PATROL_COST}).`
+      : `Patrol unit deployed from tile #${t.id} (-$${PATROL_COST}).`, 'good');
   }
 
   updateGoals();
@@ -2604,7 +3198,15 @@ function stepSimulation() {
         state: 'traveling', // 'traveling' | 'building' | 'returning' | 'blocked'
         carrying: site.mats
       });
-      pushLog(`Bouwploeg vertrekt met ${formatMats(site.mats)} naar ${SITE_COSTS[site.type].label} #${site.tileId}.`, 'info');
+      const matsSnap = { ...site.mats };
+      const typeSnap = site.type;
+      const siteTileSnap = site.tileId;
+      pushLog((l) => {
+        const lbl = getSiteLabel(SITE_COSTS[typeSnap].labelKey);
+        return l === 'nl'
+          ? `Bouwploeg vertrekt met ${formatMats(matsSnap)} naar ${lbl} #${siteTileSnap}.`
+          : `Crew departing with ${formatMats(matsSnap)} to ${lbl} #${siteTileSnap}.`;
+      }, 'info');
     }
   }
 
@@ -2625,7 +3227,10 @@ function stepSimulation() {
       if (crew.state !== 'blocked') {
         crew.state = 'blocked';
         if (site) site.status = 'blocked_raider';
-        pushLog(`Bouwploeg bij tegel #${crew.tileId} wacht door rovers! Plaats bewaking.`, 'danger');
+        const crewTileSnap = crew.tileId;
+        pushLog((l) => l === 'nl'
+          ? `Bouwploeg bij tegel #${crewTileSnap} wacht door rovers! Plaats bewaking.`
+          : `Crew at tile #${crewTileSnap} halted by raiders! Deploy defense.`, 'danger');
       }
       continue;
     } else if (crew.state === 'blocked') {
@@ -2680,10 +3285,16 @@ function stepSimulation() {
           sim.goals.routeGuarded = true;
         }
         sim.sparks.push({ tileId: ft.id, ttl: 6, color: '#22C55E' });
-        const builtLabel = site.type === 'road'
-          ? (ft.hasRiver ? 'Brug' : (ft.terrain === 'mountain' ? 'Bergpas' : 'Weg'))
-          : SITE_COSTS[site.type].label;
-        pushLog(`${builtLabel} op tegel #${ft.id} is afgebouwd door je ploeg!`, 'good');
+        const builtKey = site.type === 'road'
+          ? (ft.hasRiver ? 'bridge' : (ft.terrain === 'mountain' ? 'mountainPass' : 'road'))
+          : SITE_COSTS[site.type].labelKey;
+        const builtTileSnap = ft.id;
+        pushLog((l) => {
+          const builtLabel = getSiteLabel(builtKey);
+          return l === 'nl'
+            ? `${builtLabel} op tegel #${builtTileSnap} is afgebouwd door je ploeg!`
+            : `${builtLabel} on tile #${builtTileSnap} finished by your crew!`;
+        }, 'good');
         sim.sites = sim.sites.filter(s => s.id !== site.id);
 
         // Return crew visibly back to Capital
@@ -2717,7 +3328,12 @@ function stepSimulation() {
         const comp = COMPANIES.find(c => c.specialty.includes(t.resource)) || COMPANIES[0];
         t.mine = { companyId: comp.id, level: 1 };
         t.mineStock = 3;
-        pushLog(`${comp.name} opende automatisch een ${RESOURCES[t.resource].name}-mijn op tegel #${t.id}.`, 'good');
+        const compName = comp.name;
+        const resKey = t.resource;
+        const mineTileSnap = t.id;
+        pushLog((l) => l === 'nl'
+          ? `${compName} opende automatisch een ${getResName(resKey)}-mijn op tegel #${mineTileSnap}.`
+          : `${compName} automatically opened a ${getResName(resKey)} mine on tile #${mineTileSnap}.`, 'good');
       }
     }
   }
@@ -2760,22 +3376,22 @@ function stepSimulation() {
     // International deals (loaded trucks/ships between Capitals/Ports)
     for (const deal of sim.deals) {
       if (!deal.active) {
-        deal.status = 'Inactief';
+        deal.status = 'inactive';
         continue;
       }
       const goalId = sim.countryCapitals[deal.partnerId];
       const path = findConvoyRoute(capId, goalId);
       if (!path) {
-        deal.status = 'Route nodig (Haven/Weg)';
+        deal.status = 'needs_route';
         continue;
       }
       const minSafety = Math.min(...path.map(id => sim.tiles[id].safety));
       const raiderOnPath = path.some(id => sim.raiders.some(r => r.tileId === id));
       if (raiderOnPath || minSafety < 0.36) {
-        deal.status = 'Onveilig! Bewaak route';
+        deal.status = 'unsafe';
         if (sim.rng() < 0.65) continue;
       } else {
-        deal.status = 'Leverend';
+        deal.status = 'delivering';
       }
 
       if (!sim.convoys.some(c => c.dealId === deal.id)) {
@@ -2832,7 +3448,11 @@ function stepSimulation() {
             const targetCrews = Math.min(8, 4 + Math.floor((sim.population - 240) / 100));
             if (targetCrews > sim.totalCrews) {
               sim.totalCrews = targetCrews;
-              pushLog(`Bevolking gegroeid naar ${sim.population}! Nieuwe bouwploeg beschikbaar (${sim.totalCrews}).`, 'good');
+              const popSnap = sim.population;
+              const crewTotSnap = sim.totalCrews;
+              pushLog((l) => l === 'nl'
+                ? `Bevolking gegroeid naar ${popSnap}! Nieuwe bouwploeg beschikbaar (${crewTotSnap}).`
+                : `Population grew to ${popSnap}! New construction crew unlocked (${crewTotSnap}).`, 'good');
             }
           }
         }
@@ -2855,7 +3475,10 @@ function stepSimulation() {
         sim.tiles[curId].safety = Math.max(0.12, sim.tiles[curId].safety - 0.06);
         sim.tiles[curId].underAttackTimer = 8;
         if (cv.hp <= 0) {
-          pushLog(`Vrachtkonvooi beroofd nabij tegel #${curId}! Zet een Wachtpost of Patrouille in.`, 'danger');
+          const hitTileSnap = curId;
+          pushLog((l) => l === 'nl'
+            ? `Vrachtkonvooi beroofd nabij tegel #${hitTileSnap}! Zet een Wachtpost of Patrouille in.`
+            : `Freight convoy raided near tile #${hitTileSnap}! Deploy an Outpost or Patrol.`, 'danger');
           sim.convoys.splice(i, 1);
           continue;
         }
@@ -2911,7 +3534,10 @@ function stepSimulation() {
       if (rd.power <= 0) {
         sim.money += 35;
         t.safety = Math.min(0.86, t.safety + 0.25);
-        pushLog(`Rovers onderschept op tegel #${rd.tileId}! Premie +€35.`, 'good');
+        const interceptTile = rd.tileId;
+        pushLog((l) => l === 'nl'
+          ? `Rovers onderschept op tegel #${interceptTile}! Premie +€35.`
+          : `Raiders intercepted on tile #${interceptTile}! Bounty +$35.`, 'good');
         sim.raiders.splice(i, 1);
       }
     }
@@ -2932,7 +3558,10 @@ function stepSimulation() {
       const target = candidates[Math.floor(sim.rng() * candidates.length)];
       sim.raiders.push({ id: sim.nextEntityId++, tileId: target.id, power: 50, pulse: 0 });
       target.safety = Math.max(0.18, target.safety - 0.28);
-      pushLog(`Waarschuwing: rovers gesignaleerd op onbewaakte route (tegel #${target.id})!`, 'danger');
+      const spawnTile = target.id;
+      pushLog((l) => l === 'nl'
+        ? `Waarschuwing: rovers gesignaleerd op onbewaakte route (tegel #${spawnTile})!`
+        : `Warning: raiders spotted on an unguarded route (tile #${spawnTile})!`, 'danger');
     }
   }
 
@@ -2941,7 +3570,11 @@ function stepSimulation() {
     if (rival.length > 0 && sim.rng() < 0.45) {
       const pick = rival[Math.floor(sim.rng() * rival.length)];
       pick.outpost = true;
-      pushLog(`[Server] ${COUNTRIES[pick.owner].short} plaatste een grenspost op tegel #${pick.id}.`, 'info');
+      const pickOwner = pick.owner;
+      const pickId = pick.id;
+      pushLog((l) => l === 'nl'
+        ? `[Server] ${getCountryName(pickOwner, true)} plaatste een grenspost op tegel #${pickId}.`
+        : `[Server] ${getCountryName(pickOwner, true)} built a border outpost on tile #${pickId}.`, 'info');
     }
   }
 
@@ -3087,15 +3720,7 @@ function pickTileAtScreen(clientX, clientY) {
 }
 
 let themeColors = {};
-const TERRAIN_MATERIAL_NAMES = {
-  ocean: 'Diepzeegolven (Glanzend water)',
-  valley: 'Vruchtbare Rivierklei & Weide',
-  land: 'Grasvlakte & Steppe',
-  forest: 'Dicht Naaldbos (Bladerdak)',
-  hills: 'Heidelandschap & Kiezels',
-  mountain: 'Gelaagd Graniet & Leisteen',
-  snow: 'Alpiene Gletsjersneeuw'
-};
+const getTerrainMaterialName = (key) => getDict().terrainMaterialNames[key] || key;
 const MATERIAL_PROPS = {
   ocean:    { spec: 0.78, shininess: 38, slopeContrast: 0.55 },
   valley:   { spec: 0.08, shininess: 10, slopeContrast: 0.72 },
@@ -3306,10 +3931,11 @@ function syncMoonUI() {
   if (slider && document.activeElement !== slider) slider.value = deg;
   const ms = getMoonState(getWorldMoonDir(), getWorldSunDir());
   const pct = Math.round(ms.illumination * 100);
+  const d = getDict();
   const lbl = document.getElementById('moonPhaseLbl');
-  if (lbl) lbl.textContent = ms.inEclipse ? 'Verduist.' : `${pct}%`;
+  if (lbl) lbl.textContent = ms.inEclipse ? d.moonShortEclipse : `${pct}%`;
   const pill = document.getElementById('moonPill');
-  if (pill) pill.title = `Maan: ${ms.phaseName} (${pct}% verlicht) • ${ms.tideRegime}`;
+  if (pill) pill.title = d.moonTooltip(ms.phaseName, pct, ms.tideRegime);
   const btn = document.getElementById('btnMoonAuto');
   if (btn) btn.classList.toggle('active', moonAuto);
 }
@@ -3485,7 +4111,8 @@ function updateThemeColors() {
     TERRAIN_PATTERNS = buildTerrainPatterns(ctx);
   }
   const btn = document.getElementById('btnTheme');
-  if (btn) btn.textContent = isLight ? 'Donker' : 'Licht';
+  const tb = getDict().themeBtn;
+  if (btn) btn.textContent = isLight ? tb.dark : tb.light;
 }
 
 function toggleTheme() {
@@ -4809,19 +5436,50 @@ canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
 });
 
-const TERRAIN_NAMES = {
-  ocean: 'Oceaan',
-  valley: 'Rivierdal',
-  land: 'Vlakte',
-  forest: 'Bos',
-  hills: 'Heuvels',
-  mountain: 'Gebergte'
-};
+const getTerrainName = (key) => getDict().terrainNames[key] || key;
 
 function formatHeightM(meters) {
   const num = Math.round(meters || 0);
-  const absStr = Math.abs(num).toLocaleString('nl-NL');
+  const absStr = fmtNum(Math.abs(num));
   return `${num >= 0 ? '+' : '−'}${absStr} m`;
+}
+
+function renderHoverHint(tid) {
+  if (typeof document === 'undefined' || !sim) return;
+  const hintEl = document.getElementById('hoverHint');
+  if (!hintEl) return;
+  const d = getDict();
+  if (tid !== null && tid !== undefined && sim.tiles[tid]) {
+    const t = sim.tiles[tid];
+    const terrName = getTerrainName(t.terrain);
+    const hm = `${t.heightMeters >= 0 ? '+' : '−'}${Math.abs(t.heightMeters)}m`;
+    const riverTag = t.hasRiver ? (t.road ? d.hover.bridge : d.hover.river) : '';
+    const tideTag = (t.terrain === 'ocean' || t.isCoastal)
+      ? (() => {
+          const td = computeTideAtDir(t.center, getWorldMoonDir(), getWorldSunDir());
+          const sign = td.tideMeters >= 0 ? '+' : '−';
+          return d.hover.tide(sign, fmtDec1(Math.abs(td.tideMeters)));
+        })()
+      : '';
+    const ownerName = t.owner !== null ? getCountryName(t.owner, true) : d.hover.neutral;
+    const resName = t.resource ? ` • ${getResName(t.resource)}` : '';
+    let previewTxt = '';
+    if (sim.activeTool === 'road' && sim.previewPath && sim.previewPath.length > 0) {
+      let sumMoney = 0, sumStone = 0, sumWood = 0;
+      sim.previewPath.forEach(pid => {
+        const sp = getRoadSpecs(sim.tiles[pid]);
+        sumMoney += sp.money;
+        sumStone += sp.mats.stone || 0;
+        sumWood += sp.mats.wood || 0;
+      });
+      const rs = d.resShort;
+      const matStr = sumWood > 0 ? `${sumStone}${rs.stone}+${sumWood}${rs.wood}` : `${sumStone}${rs.stone}`;
+      previewTxt = d.hover.plan(sim.previewPath.length, moneySym(), sumMoney, matStr);
+    }
+    hintEl.textContent = `#${t.id} ${terrName} (${hm}${riverTag}${tideTag}) • ${ownerName}${resName}${previewTxt}`;
+  } else {
+    hintEl.textContent = d.hover.idle(fmtNum(sim.tiles.length));
+  }
 }
 
 canvas.addEventListener('pointermove', (e) => {
@@ -4845,36 +5503,7 @@ canvas.addEventListener('pointermove', (e) => {
     } else {
       sim.previewPath = null;
     }
-    const hintEl = document.getElementById('hoverHint');
-    if (tid !== null) {
-      const t = sim.tiles[tid];
-      const terrName = TERRAIN_NAMES[t.terrain] || t.terrain;
-      const hm = `${t.heightMeters >= 0 ? '+' : '−'}${Math.abs(t.heightMeters)}m`;
-      const riverTag = t.hasRiver ? (t.road ? ' • Brug' : ' • Rivier') : '';
-      const tideTag = (t.terrain === 'ocean' || t.isCoastal)
-        ? (() => {
-            const td = computeTideAtDir(t.center, getWorldMoonDir(), getWorldSunDir());
-            return ` • Tij ${td.tideMeters >= 0 ? '+' : '−'}${Math.abs(td.tideMeters).toFixed(1).replace('.', ',')}m`;
-          })()
-        : '';
-      const ownerName = t.owner !== null ? COUNTRIES[t.owner].short : 'Neutraal';
-      const resName = t.resource ? ` • ${RESOURCES[t.resource].name}` : '';
-      let previewTxt = '';
-      if (sim.activeTool === 'road' && sim.previewPath && sim.previewPath.length > 0) {
-        let sumMoney = 0, sumStone = 0, sumWood = 0;
-        sim.previewPath.forEach(pid => {
-          const sp = getRoadSpecs(sim.tiles[pid]);
-          sumMoney += sp.money;
-          sumStone += sp.mats.stone || 0;
-          sumWood += sp.mats.wood || 0;
-        });
-        const matStr = sumWood > 0 ? `${sumStone}S+${sumWood}H` : `${sumStone}S`;
-        previewTxt = ` • Plan: ${sim.previewPath.length}x (€${sumMoney} + ${matStr})`;
-      }
-      hintEl.textContent = `#${t.id} ${terrName} (${hm}${riverTag}${tideTag}) • ${ownerName}${resName}${previewTxt}`;
-    } else {
-      hintEl.textContent = `${sim.tiles.length.toLocaleString('nl-NL')} tegels • Sleep om te draaien • Scroll om te zoomen`;
-    }
+    renderHoverHint(tid);
   }
 });
 
@@ -4921,9 +5550,13 @@ function setGameMode(mode) {
   sim.mode = mode;
   if (mode === 'mp') {
     sim.speed = 1;
-    pushLog('Verbonden met Online Dedicated Server (pauze uitgeschakeld).', 'info');
+    pushLog((l) => l === 'nl'
+      ? 'Verbonden met Online Dedicated Server (pauze uitgeschakeld).'
+      : 'Connected to Online Dedicated Server (pause disabled).', 'info');
   } else {
-    pushLog('Terug naar lokale Singleplayer-modus (pauze & snelheid actief).', 'info');
+    pushLog((l) => l === 'nl'
+      ? 'Terug naar lokale Singleplayer-modus (pauze & snelheid actief).'
+      : 'Switched back to local Singleplayer mode (pause & speed active).', 'info');
   }
   renderModeAndSpeedUI();
 }
@@ -4931,11 +5564,21 @@ function setGameMode(mode) {
 function setSpeed(s) {
   if (!sim) return;
   if (sim.mode === 'mp') {
-    pushLog('In Online Multiplayer kan het spel niet gepauzeerd of versneld worden.', 'warn');
+    pushLog((l) => l === 'nl'
+      ? 'In Online Multiplayer kan het spel niet gepauzeerd of versneld worden.'
+      : 'Game cannot be paused or sped up in Online Multiplayer.', 'warn');
     return;
   }
   sim.speed = s;
   renderModeAndSpeedUI();
+}
+
+function renderToolHint() {
+  if (typeof document === 'undefined') return;
+  const tool = sim ? sim.activeTool : 'select';
+  const d = getDict();
+  const pill = document.getElementById('toolHintPill');
+  if (pill) pill.textContent = d.toolPrefix + (d.toolHints[tool] || '');
 }
 
 function setTool(tool) {
@@ -4944,14 +5587,7 @@ function setTool(tool) {
   document.querySelectorAll('.tool-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tool === tool);
   });
-  const labels = {
-    select: 'Inspecteer (klik een tegel)',
-    road: 'Weg plannen (€35–65 + Steen; Brug +1 Hout)',
-    port: 'Haven plannen (€120 + 3 Steen + 2 Hout)',
-    outpost: 'Wachtpost plannen (€90 + 2 Steen + 1 IJzer)',
-    patrol: 'Patrouille inzetten (€140 op voltooide weg)'
-  };
-  document.getElementById('toolHintPill').textContent = 'Actief gereedschap: ' + labels[tool];
+  renderToolHint();
 }
 
 function setOverlay(layer) {
@@ -4979,10 +5615,13 @@ function toggleDeal(dealId) {
   const deal = sim.deals.find(d => d.id === dealId);
   if (!deal) return;
   deal.active = !deal.active;
-  pushLog(
-    deal.active ? `Handelsdeal geactiveerd: ${deal.title}` : `Handelsdeal beëindigd: ${deal.title}`,
-    deal.active ? 'good' : 'info'
-  );
+  const activeSnap = deal.active;
+  const dealIdSnap = deal.id;
+  pushLog((l) => {
+    const title = I18N[l].deals[dealIdSnap]?.title || dealIdSnap;
+    if (l === 'nl') return activeSnap ? `Handelsdeal geactiveerd: ${title}` : `Handelsdeal beëindigd: ${title}`;
+    return activeSnap ? `Trade deal activated: ${title}` : `Trade deal ended: ${title}`;
+  }, deal.active ? 'good' : 'info');
   updateGoals();
   renderDealsUI();
 }
@@ -4994,9 +5633,10 @@ function newRandomPlanet() {
 
 function renderModeAndSpeedUI() {
   const isMP = sim.mode === 'mp';
+  const h = getDict().hud;
   document.getElementById('btnModeSP').classList.toggle('active', !isMP);
   document.getElementById('btnModeMP').classList.toggle('active', isMP);
-  document.getElementById('modeBadge').textContent = isMP ? 'MP • Online Server' : 'Singleplayer';
+  document.getElementById('modeBadge').textContent = isMP ? h.badgeMP : h.badgeSP;
   document.getElementById('mpServerPill').classList.toggle('hidden', !isMP);
 
   document.querySelectorAll('.speed-btn').forEach(btn => {
@@ -5008,10 +5648,11 @@ function renderModeAndSpeedUI() {
 }
 
 function renderHudStats() {
-  document.getElementById('statMoney').textContent = '€' + Math.round(sim.money);
+  const h = getDict().hud;
+  document.getElementById('statMoney').textContent = moneySym() + Math.round(sim.money);
   const freeCrews = Math.max(0, sim.totalCrews - sim.crews.length);
   const crewEl = document.getElementById('statCrews');
-  crewEl.textContent = `${freeCrews}/${sim.totalCrews} vrij`;
+  crewEl.textContent = h.crewsFree(freeCrews, sim.totalCrews);
   crewEl.className = 'kpi-val ' + (freeCrews > 0 ? 'txt-ok' : 'txt-warn');
 
   document.getElementById('statStone').textContent = String(sim.stock.stone || 0);
@@ -5026,22 +5667,23 @@ function renderHudStats() {
   safetyEl.className = 'kpi-val ' + (avgSafety >= 70 ? 'txt-ok' : avgSafety >= 45 ? 'txt-warn' : 'txt-err');
 
   document.getElementById('serverSubline').textContent = sim.mode === 'mp'
-    ? `Server Tick #${sim.tick} • 10 Hz • 24ms`
-    : `Tick #${sim.tick} • Lokaal (${sim.speed === 0 ? 'Pauze' : sim.speed + 'x'})`;
+    ? h.sublineMP(sim.tick)
+    : h.sublineLocal(sim.tick, sim.speed === 0 ? h.pause : `${sim.speed}x`);
 }
 
 function renderGoalsUI() {
-  const sig = `${sim.goals.builtRoad}:${sim.goals.dealActive}:${sim.goals.routeGuarded}`;
+  const sig = `${currentLang}|${sim.goals.builtRoad}:${sim.goals.dealActive}:${sim.goals.routeGuarded}`;
   if (sig === lastGoalsSig) return;
   lastGoalsSig = sig;
 
+  const g = getDict().goals;
   const doneCount = [sim.goals.builtRoad, sim.goals.dealActive, sim.goals.routeGuarded].filter(Boolean).length;
-  document.getElementById('missionScore').textContent = `${doneCount}/3 voltooid`;
+  document.getElementById('missionScore').textContent = g.score(doneCount);
 
   const items = [
-    { id: 'goal1', done: sim.goals.builtRoad,    num: '1', text: 'Plan een Weg naar een grondstof & laat je bouwploeg hem afbouwen' },
-    { id: 'goal2', done: sim.goals.dealActive,   num: '2', text: 'Activeer een handelsdeal bij ‘Handel & Deals’' },
-    { id: 'goal3', done: sim.goals.routeGuarded, num: '3', text: 'Bouw een Wachtpost of zet een Patrouille in langs je route' }
+    { id: 'goal1', done: sim.goals.builtRoad,    num: '1', text: g.g1 },
+    { id: 'goal2', done: sim.goals.dealActive,   num: '2', text: g.g2 },
+    { id: 'goal3', done: sim.goals.routeGuarded, num: '3', text: g.g3 }
   ];
   for (const it of items) {
     const el = document.getElementById(it.id);
@@ -5051,35 +5693,40 @@ function renderGoalsUI() {
 }
 
 function renderDealsUI() {
-  const sig = sim.deals.map(d => `${d.id}:${d.active}:${d.status}`).join('|');
+  const sig = `${currentLang}|` + sim.deals.map(d => `${d.id}:${d.active}:${d.status}`).join('|');
   if (sig === lastDealsSig) return;
   lastDealsSig = sig;
 
+  const dict = getDict();
+  const m = moneySym();
   const box = document.getElementById('dealsList');
   box.innerHTML = sim.deals.map(d => {
     const partner = COUNTRIES[d.partnerId];
+    const partnerName = getCountryName(d.partnerId, false);
+    const copy = dict.deals[d.id] || { title: d.id, desc: () => '' };
+    const statusText = dict.dealStatus[d.status] || d.status;
     let badgeCls = 'status-pill';
-    if (d.active && d.status === 'Leverend') badgeCls += ' ok';
-    else if (d.active && d.status.includes('Route')) badgeCls += ' warn';
-    else if (d.active && d.status.includes('Onveilig')) badgeCls += ' err';
+    if (d.active && d.status === 'delivering') badgeCls += ' ok';
+    else if (d.active && d.status === 'needs_route') badgeCls += ' warn';
+    else if (d.active && d.status === 'unsafe') badgeCls += ' err';
 
     return `
       <div class="item-card">
         <div class="deal-top">
           <div>
-            <div class="deal-title">${d.title}</div>
-            <div class="deal-desc">${d.desc}</div>
+            <div class="deal-title">${copy.title}</div>
+            <div class="deal-desc">${copy.desc(m)}</div>
           </div>
           <button onclick="toggleDeal('${d.id}')" class="deal-btn ${d.active ? 'stop' : ''}">
-            ${d.active ? 'Stop' : 'Sluit deal'}
+            ${d.active ? dict.dealBtn.stop : dict.dealBtn.sign}
           </button>
         </div>
         <div class="deal-foot">
           <span class="legend-item" style="color:var(--muted);">
             <span class="dot" style="width:8px;height:8px;background:${partner.color}"></span>
-            ${partner.name}
+            ${partnerName}
           </span>
-          <span class="${badgeCls}">${d.status}</span>
+          <span class="${badgeCls}">${statusText}</span>
         </div>
       </div>
     `;
@@ -5090,33 +5737,27 @@ function renderBuildTabUI() {
   const stockSig = Object.keys(RESOURCES).map(k => `${k}:${sim.stock[k] || 0}`).join(',');
   const sitesSig = sim.sites.map(s => `${s.id}:${s.status}:${Math.round(s.progress)}`).join('|');
   const crewsSig = sim.crews.map(c => `${c.id}:${c.state}:${c.tileId}`).join('|');
-  const sig = `${sim.population}|${sim.totalCrews}|${stockSig}|${sitesSig}|${crewsSig}`;
+  const sig = `${currentLang}|${sim.population}|${sim.totalCrews}|${stockSig}|${sitesSig}|${crewsSig}`;
   if (sig === lastBuildTabSig) return;
   lastBuildTabSig = sig;
 
-  const statusLabels = {
-    waiting_crew: 'Wacht op bouwploeg',
-    waiting_materials: 'Wacht op grondstoffen',
-    waiting_road: 'Wacht op aangrenzende weg',
-    crew_enroute: 'Bouwploeg onderweg',
-    building: 'Wordt gebouwd',
-    blocked_raider: 'Geblokkeerd door rovers!'
-  };
+  const b = getDict().build;
+  const statusLabels = b.statusLabels;
 
   const stockHtml = Object.values(RESOURCES).map(r => `
     <div class="stock-cell">
-      <span class="legend-item"><span class="dot" style="background:${r.color}"></span>${r.name}</span>
+      <span class="legend-item"><span class="dot" style="background:${r.color}"></span>${getResName(r.id)}</span>
       <span class="mono" style="font-weight:700;">${sim.stock[r.id] || 0}</span>
     </div>
   `).join('');
 
   const sitesHtml = sim.sites.length
     ? sim.sites.map(s => {
-      const sLabel = s.type === 'road' ? getRoadSpecs(sim.tiles[s.tileId]).label : SITE_COSTS[s.type].label;
+      const sLabel = s.type === 'road' ? getRoadSpecs(sim.tiles[s.tileId]).label : getSiteLabel(SITE_COSTS[s.type].labelKey);
       return `
       <div class="item-card">
         <div class="comp-head">
-          <span class="deal-title">${sLabel} • Tegel #${s.tileId}</span>
+          <span class="deal-title">${sLabel} • ${b.tilePrefix} #${s.tileId}</span>
           <span class="mono">${Math.round(s.progress)}%</span>
         </div>
         <div class="prog-track"><div class="prog-fill ${s.status === 'building' ? 'building' : ''}" style="width:${Math.round(s.progress)}%"></div></div>
@@ -5127,15 +5768,15 @@ function renderBuildTabUI() {
       </div>
     `;
     }).join('')
-    : `<p class="muted-p">Geen actieve bouwplaatsen. Kies Weg, Haven of Wachtpost om een bouwploeg aan het werk te zetten.</p>`;
+    : `<p class="muted-p">${b.noSites}</p>`;
 
-  const crewSummary = `<div class="item-card"><div class="comp-head"><span class="deal-title">Bevolking &amp; Bouwploegen</span><span class="mono">${sim.population} inwoners • ${sim.crews.length}/${sim.totalCrews} actief</span></div><p class="muted-p">Voedselleveringen laten de bevolking groeien en spelen extra bouwploegen vrij.</p></div>`;
+  const crewSummary = `<div class="item-card"><div class="comp-head"><span class="deal-title">${b.crewsTitle}</span><span class="mono">${b.crewsStats(sim.population, sim.crews.length, sim.totalCrews)}</span></div><p class="muted-p">${b.crewsHint}</p></div>`;
 
   document.getElementById('buildTabContent').innerHTML = `
     ${crewSummary}
-    <div class="deal-title">Voorraad in Hoofdstad</div>
+    <div class="deal-title">${b.stockTitle}</div>
     <div class="stock-grid">${stockHtml}</div>
-    <div class="deal-title" style="margin-top:4px;">Bouwplaatsen (${sim.sites.length})</div>
+    <div class="deal-title" style="margin-top:4px;">${b.sitesTitle(sim.sites.length)}</div>
     ${sitesHtml}
   `;
 }
@@ -5143,6 +5784,7 @@ function renderBuildTabUI() {
 function renderTileInspector() {
   const el = document.getElementById('tileInspectorContent');
   if (sim.selectedTileId === null) return;
+  const insp = getDict().inspector;
   const t = sim.tiles[sim.selectedTileId];
   const site = sim.sites.find(s => s.tileId === t.id);
   const safePct = Math.round(t.safety * 100);
@@ -5153,57 +5795,57 @@ function renderTileInspector() {
   const tide = computeTideAtDir(t.center, worldMoonDir, worldSunDir);
   const moonDot = vDot(t.center, worldMoonDir);
   const lightLbl = (t.sunDot || 0) < -0.10
-    ? (moonDot > 0.08 && ms.effectiveIllum > 0.18 ? `Maanlicht (${Math.round(ms.effectiveIllum * 100)}%)` : 'Nacht')
-    : (t.sunDot || 0) < 0.12 ? 'Schemering'
-    : (t.castShadow || 0) > 0.25 ? 'Bergschaduw'
-    : 'Zonlicht';
-  const tideLbl = (t.terrain === 'ocean' || t.isCoastal) ? formatTideLabel(tide) : 'N.v.t. (Binnenland)';
+    ? (moonDot > 0.08 && ms.effectiveIllum > 0.18 ? insp.lightMoon(Math.round(ms.effectiveIllum * 100)) : insp.lightNight)
+    : (t.sunDot || 0) < 0.12 ? insp.lightTwilight
+    : (t.castShadow || 0) > 0.25 ? insp.lightShadow
+    : insp.lightSun;
+  const tideLbl = (t.terrain === 'ocean' || t.isCoastal) ? formatTideLabel(tide) : insp.naInland;
   const tideSig = (t.terrain === 'ocean' || t.isCoastal) ? Math.round(tide.tideMeters * 10) : 0;
-  const sig = `${t.id}:${t.owner}:${t.resource}:${t.mine ? t.mine.companyId : ''}:${t.mineStock}:${t.city}:${t.port}:${t.road}:${t.outpost}:${safePct}:${site ? site.progress : -1}:${matKey}:${lightLbl}:${tideSig}`;
+  const sig = `${currentLang}|${t.id}:${t.owner}:${t.resource}:${t.mine ? t.mine.companyId : ''}:${t.mineStock}:${t.city}:${t.port}:${t.road}:${t.outpost}:${safePct}:${site ? site.progress : -1}:${matKey}:${lightLbl}:${tideSig}`;
   if (sig === lastInspectorSig) return;
   lastInspectorSig = sig;
 
-  const owner = t.owner !== null ? COUNTRIES[t.owner].name : 'Neutraal gebied';
-  const res = t.resource ? RESOURCES[t.resource].name : 'Geen zichtbare ader';
-  const comp = t.mine ? `${COMPANIES.find(c => c.id === t.mine.companyId)?.name} (${t.mineStock} kratten klaar)` : 'Geen';
+  const owner = t.owner !== null ? getCountryName(t.owner, false) : insp.neutral;
+  const res = t.resource ? getResName(t.resource) : insp.noDeposit;
+  const comp = t.mine ? `${COMPANIES.find(c => c.id === t.mine.companyId)?.name} (${insp.cratesReady(t.mineStock)})` : insp.none;
   const infraParts = [
-    t.city ? 'Hoofdstad' : '',
-    t.port ? 'Haven' : '',
-    t.road ? (t.hasRiver ? 'Weg + Brug' : 'Weg') : ''
+    t.city ? insp.capital : '',
+    t.port ? insp.port : '',
+    t.road ? (t.hasRiver ? insp.roadBridge : insp.road) : ''
   ].filter(Boolean);
-  const infra = infraParts.join(', ') || (site ? `In aanbouw (${Math.round(site.progress)}%)` : 'Geen');
+  const infra = infraParts.join(', ') || (site ? insp.underConst(Math.round(site.progress)) : insp.none);
   const safeCls = safePct >= 70 ? 'txt-ok' : safePct >= 45 ? 'txt-warn' : 'txt-err';
 
-  let roadSpecText = 'N.v.t. (Oceaan)';
+  let roadSpecText = insp.naOcean;
   if (t.terrain !== 'ocean') {
     const sp = getRoadSpecs(t);
-    roadSpecText = `€${sp.money} + ${formatMats(sp.mats)} (${sp.label})`;
+    roadSpecText = `${moneySym()}${sp.money} + ${formatMats(sp.mats)} (${sp.label})`;
   }
   const hydroPill = t.hasRiver
-    ? `<span class="status-pill" style="border-color:var(--primary);color:var(--primary);">${t.road ? 'Brug' : `Rivier (${t.riverFlow})`}</span>`
+    ? `<span class="status-pill" style="border-color:var(--primary);color:var(--primary);">${t.road ? insp.bridge : insp.riverFlow(t.riverFlow)}</span>`
     : '';
 
   el.innerHTML = `
     <div class="item-card">
       <div class="comp-head">
-        <span class="deal-title" style="font-size:14px;">Tegel #${t.id}</span>
+        <span class="deal-title" style="font-size:14px;">${insp.tileTitle(t.id)}</span>
         <div style="display:flex;gap:4px;align-items:center;">
           ${hydroPill}
-          <span class="status-pill">${TERRAIN_NAMES[t.terrain] || t.terrain}</span>
+          <span class="status-pill">${getTerrainName(t.terrain)}</span>
         </div>
       </div>
       <div class="insp-grid">
-        <span class="muted-p">Hoogte:</span><span class="mono" style="font-weight:700;color:var(--fg);">${formatHeightM(t.heightMeters)}</span>
-        <span class="muted-p">Materiaal:</span><span style="font-weight:600;color:var(--fg);">${TERRAIN_MATERIAL_NAMES[matKey] || matKey}</span>
-        <span class="muted-p">Belichting:</span><span style="font-weight:600;color:var(--fg);">${lightLbl}</span>
-        <span class="muted-p">Getij:</span><span style="font-weight:600;color:var(--fg);">${tideLbl}</span>
-        <span class="muted-p">Land:</span><span style="font-weight:600;color:var(--fg);">${owner}</span>
-        <span class="muted-p">Grondstof:</span><span style="font-weight:600;color:var(--fg);">${res}</span>
-        <span class="muted-p">Mijn &amp; Opslag:</span><span style="font-weight:600;color:var(--fg);">${comp}</span>
-        <span class="muted-p">Infrastructuur:</span><span style="font-weight:600;color:var(--fg);">${infra}</span>
-        <span class="muted-p">Wegaanleg:</span><span style="font-weight:600;color:var(--fg);">${roadSpecText}</span>
-        <span class="muted-p">Bewaking:</span><span style="font-weight:600;color:var(--fg);">${t.outpost ? 'Wachtpost actief' : 'Niet bewaakt'}</span>
-        <span class="muted-p">Veiligheid:</span><span class="mono ${safeCls}" style="font-weight:700;">${safePct}%</span>
+        <span class="muted-p">${insp.height}</span><span class="mono" style="font-weight:700;color:var(--fg);">${formatHeightM(t.heightMeters)}</span>
+        <span class="muted-p">${insp.material}</span><span style="font-weight:600;color:var(--fg);">${getTerrainMaterialName(matKey)}</span>
+        <span class="muted-p">${insp.lighting}</span><span style="font-weight:600;color:var(--fg);">${lightLbl}</span>
+        <span class="muted-p">${insp.tide}</span><span style="font-weight:600;color:var(--fg);">${tideLbl}</span>
+        <span class="muted-p">${insp.nation}</span><span style="font-weight:600;color:var(--fg);">${owner}</span>
+        <span class="muted-p">${insp.resource}</span><span style="font-weight:600;color:var(--fg);">${res}</span>
+        <span class="muted-p">${insp.mineStock}</span><span style="font-weight:600;color:var(--fg);">${comp}</span>
+        <span class="muted-p">${insp.infra}</span><span style="font-weight:600;color:var(--fg);">${infra}</span>
+        <span class="muted-p">${insp.roadCost}</span><span style="font-weight:600;color:var(--fg);">${roadSpecText}</span>
+        <span class="muted-p">${insp.defense}</span><span style="font-weight:600;color:var(--fg);">${t.outpost ? insp.outpostActive : insp.unguarded}</span>
+        <span class="muted-p">${insp.safety}</span><span class="mono ${safeCls}" style="font-weight:700;">${safePct}%</span>
       </div>
     </div>
   `;
@@ -5215,10 +5857,11 @@ function renderCompaniesUI() {
     mines: sim.tiles.filter(t => t.mine && t.mine.companyId === c.id).length,
     activeConvoys: sim.convoys.filter(cv => cv.companyId === c.id).length
   }));
-  const sig = rows.map(r => `${r.c.id}:${r.mines}:${r.activeConvoys}`).join('|');
+  const sig = `${currentLang}|` + rows.map(r => `${r.c.id}:${r.mines}:${r.activeConvoys}`).join('|');
   if (sig === lastCompaniesSig) return;
   lastCompaniesSig = sig;
 
+  const cm = getDict().companiesMeta;
   const box = document.getElementById('companiesList');
   box.innerHTML = rows.map(({ c, mines, activeConvoys }) => `
     <div class="item-card">
@@ -5227,9 +5870,9 @@ function renderCompaniesUI() {
           <span class="sq" style="background:${c.color}"></span>
           ${c.name}
         </span>
-        <span class="mono muted-p">${mines} mijn(en) • ${activeConvoys} vracht(en)</span>
+        <span class="mono muted-p">${cm.stats(mines, activeConvoys)}</span>
       </div>
-      <p class="muted-p">${c.desc}</p>
+      <p class="muted-p">${getCompanyDesc(c.id)}</p>
     </div>
   `).join('');
 }
@@ -5241,7 +5884,8 @@ function renderLogUI() {
       : l.kind === 'danger' ? 'log-row danger'
       : l.kind === 'warn' ? 'log-row warn'
       : 'log-row';
-    return `<div class="${cls}"><span class="mono" style="opacity:0.7;">[${l.tick}]</span> ${l.msg}</div>`;
+    const text = typeof l.msg === 'function' ? l.msg(currentLang) : l.msg;
+    return `<div class="${cls}"><span class="mono" style="opacity:0.7;">[${l.tick}]</span> ${text}</div>`;
   }).join('');
 }
 
@@ -5299,8 +5943,11 @@ function mainLoop(now) {
   requestAnimationFrame(mainLoop);
 }
 
+applyStaticLanguageUI();
 updateThemeColors();
 createWorld(42817);
+renderToolHint();
+renderHoverHint(null);
 focusPlayerCapital();
 requestAnimationFrame(mainLoop);
 </script>
